@@ -56,8 +56,18 @@ footer{color:var(--mut);font-size:13px;margin-top:30px;border-top:1px solid var(
 @media(max-width:680px){.layout{grid-template-columns:1fr}aside{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;z-index:9;border-top:1px solid var(--line);border-right:0;padding:6px 6px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .logo,.sub,.sync,nav small{display:none}nav{grid-template-columns:repeat(4,1fr)}nav button{text-align:center;padding:9px 2px;font-size:13px}
 main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}.mock{font-size:12px}th:nth-child(3),td:nth-child(3){display:none}}
-.locbar{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.locbar input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);width:130px;text-transform:uppercase}.flyerlinks{display:grid;gap:8px}.flyerlinks a{font-weight:750}.ocr{font-size:13px;color:var(--mut);margin-top:10px}.ocr b{color:var(--ink)}.recimg{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:10px;display:none}.optbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}</style></head><body>
-<div class="mock"><b>v2 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only in v2; desktop sync is not wired yet.</span></div>
+.locbar{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.locbar input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);width:130px;text-transform:uppercase}.flyerlinks{display:grid;gap:8px}.flyerlinks a{font-weight:750}.ocr{font-size:13px;color:var(--mut);margin-top:10px}.ocr b{color:var(--ink)}.recimg{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:10px;display:none}.topblank{height:calc(env(safe-area-inset-top,0px) + 26px);min-height:26px;background:var(--bg)}
+.acwrap{position:relative}
+.acwrap input{width:100%;min-width:64px;padding:7px 34px 7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.acbtn{position:absolute;right:2px;top:2px;width:40px;min-height:34px;min-width:40px;border:0;background:var(--chip);color:var(--ink);border-radius:7px;font-size:15px;padding:0}
+.aclist{position:absolute;left:0;right:0;top:calc(100% + 2px);background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:230px;overflow:auto;z-index:60;display:none;box-shadow:0 8px 24px rgba(0,0,0,.20)}
+.aclist.open{display:block}
+.aclist button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px;min-height:44px;font-weight:650;color:var(--ink)}
+.aclist button:last-child{border-bottom:0}
+.aclist .acempty{padding:12px;color:var(--mut);font-size:13px}
+.optbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}</style></head><body>
+<div class="topblank" aria-hidden="true"></div>
+<div class="mock"><b>v3 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only in v3; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -117,6 +127,7 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 <label class="btn alt" style="display:inline-block;padding:10px 16px;border-radius:11px">🖼 Choose from photos<input type="file" accept="image/*" id="file" hidden></label>
 </div>
 <p class="ocr" id="ocrStatus">Showing your real Dec 27 No Frills receipt as the example — tap one of the buttons above to add a new one.</p>
+<button class="btn alt" id="skipOcrBtn" style="display:none;margin-top:10px">✎ Skip OCR — type the items in myself</button>
 <img class="recimg" id="recImg" alt="Receipt photo"></div>
 <div class="card" style="margin-top:14px"><h3>Total check</h3>
 <p>Transcribed total: <span class="total" id="recTotal">—</span></p>
@@ -126,7 +137,6 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 </div>
 <div class="card"><h3>Transcription — check &amp; correct</h3>
 <p class="small">No Frills Michael’s #39 · Dec 27, 2026 · 12 items. <span class="badge">LOW CONFIDENCE</span> rows are readings to verify — try fixing “10GO”.</p>
-<datalist id="commonItems"></datalist>
 <table><thead><tr><th>Item as read</th><th>Qty</th><th>Note</th><th style="text-align:right">Price $</th></tr></thead>
 <tbody id="recRows"></tbody></table></div>
 </div></section>
@@ -151,7 +161,7 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge.</p></div>
 </div></div></section>
-<footer>v2 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v3 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <script>
 var $=function(id){return document.getElementById(id)};
@@ -504,7 +514,44 @@ function addDeal(btn,name,price){items.push({name:name,why:"Added from Deals (li
    the 43-item repeat-buy list, plus anything saved from later receipts. */
 var COMMON_ITEMS=["Banana","Nature Valley Protein Almond bars","0% Plain yogurt","Broccoli crowns","Carrot","English cucumber, 3-pack","Tina's Red Hot Beef Burrito","Ground chicken","Casa Di Mama 3-Meat Pizza","McCain Shoestring Fries, 800 g","Vector Chocolate Granola, 311 g","Vector Strawberry Granola, 311 g","No Name Cheese Pizza Busters","No Name Cream Cheese","PC Dry Roasted Peanuts","Yoplait Source 0% Plain Yogurt","No Name Pizza Sauce","Grape tomatoes","Pillsbury Pizza Pops 3 Cheese","No Name Tuna Light Flake","Triscuit Thin","Christie Triscuit Smoked Gouda","Cavendish Farms Fries","No Name Eggs, White Large","King Curls Cheese Corn Puffs","Gourmet Pretzels, Cinnamon/Brown Sugar","Triple Cheddar Cheese","No Name Pepperoni & Bacon Pizza Busters","Pillsbury Pizza Pops Taco","Lavazza Crema e Gusto Coffee, 250 g","No Name Cavatappi","Goldfish Cheddar Trio","Post Cranberry Almond Crunch","IOGO Creamy Vanilla","No Name Single Cheese","No Name Single Pepper","No Name California Mix","Double Choc Muffins","No Name Chocolate Chip Cookies","No Name Instant Coffee","No Name Pizza Pops Pepperoni","No Name Butter","Pink Lady Apple","Quaker Harvest Crunch","Cheez-It Crackers"];
 try{var _extra=JSON.parse(localStorage.getItem("groceronCommonItems")||"[]");_extra.forEach(function(n){if(COMMON_ITEMS.indexOf(n)<0)COMMON_ITEMS.push(n)})}catch(e){}
-function renderCommonItems(){var dl=$("commonItems");if(dl)dl.innerHTML=COMMON_ITEMS.map(function(n){return '<option value="'+esc(n)+'">'}).join("")}
+function renderCommonItems(){/* Common items are rendered by the custom autocomplete (bindAc) — the old <datalist> never opened on Android WebView, so it was removed. COMMON_ITEMS is the source of truth. */}
+function closeAcLists(){document.querySelectorAll(".aclist.open").forEach(function(l){l.classList.remove("open")})}
+function acMatches(q){q=(q||"").trim().toLowerCase();if(!q)return COMMON_ITEMS.slice();return COMMON_ITEMS.filter(function(n){return n.toLowerCase().indexOf(q)>=0})}
+function openAcList(inputEl,showAll){
+ closeAcLists();
+ var wrap=inputEl.closest(".acwrap");if(!wrap)return;
+ var list=wrap.querySelector(".aclist");if(!list)return;
+ /* Tapping the ▾ arrow shows the FULL common-items list (the row's
+    current value is an OCR reading, usually not a common item, so
+    filtering by it would show an empty list). Typing filters. */
+ var matches=showAll?COMMON_ITEMS.slice():acMatches(inputEl.value);
+ list.innerHTML=matches.length?matches.map(function(n){return '<button type="button" data-name="'+esc(n)+'">'+esc(n)+'</button>'}).join(""):'<div class="acempty">No common item matches — keep typing, or tap outside to close.</div>';
+ list.classList.add("open");
+}
+function bindAc(){
+ document.querySelectorAll("#recRows .acinput").forEach(function(inp){
+  inp.addEventListener("focus",function(){openAcList(inp)});
+  inp.addEventListener("input",function(){var i=parseInt(inp.dataset.row,10);if(!isNaN(i))rec[i][0]=inp.value;openAcList(inp)});
+  inp.addEventListener("change",function(){var i=parseInt(inp.dataset.row,10);if(!isNaN(i))rec[i][0]=inp.value});
+ });
+ document.querySelectorAll("#recRows .acbtn").forEach(function(btn){
+  btn.addEventListener("click",function(ev){
+   ev.preventDefault();ev.stopPropagation();
+   var wrap=btn.closest(".acwrap");var inp=wrap.querySelector(".acinput");var list=wrap.querySelector(".aclist");
+   if(list.classList.contains("open")){closeAcLists();return}
+   inp.focus();openAcList(inp,true);
+  });
+ });
+ document.querySelectorAll("#recRows .aclist").forEach(function(list){
+  list.addEventListener("click",function(ev){
+   var b=ev.target.closest("button[data-name]");if(!b)return;
+   var wrap=list.closest(".acwrap");var inp=wrap.querySelector(".acinput");
+   var i=parseInt(inp.dataset.row,10);if(!isNaN(i))rec[i][0]=b.dataset.name;
+   inp.value=b.dataset.name;closeAcLists();inp.focus();
+  });
+ });
+}
+document.addEventListener("click",function(ev){if(!ev.target.closest(".acwrap"))closeAcLists()});
 function rememberCommonItems(names){var changed=false;names.forEach(function(n){n=(n||"").trim();if(n&&COMMON_ITEMS.indexOf(n)<0){COMMON_ITEMS.push(n);changed=true}});if(changed){try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}renderCommonItems()}}
 var rec=[
 ["GOLDFISH CH TRIO",1,"member pricing −$0.50",2.00],["POST CRANBERRY A",1,"",3.00],
@@ -515,17 +562,17 @@ var rec=[
 ["DBL CHOC MUFFINS",1,"50% off −$2.25",2.25]];
 function renderRec(){
  $("recRows").innerHTML=rec.map(function(r,i){
-  return '<tr class="'+(r[4]?"lowconf":"")+'"><td><input list="commonItems" value="'+esc(r[0])+'" onchange="rec['+i+'][0]=this.value" oninput="rec['+i+'][0]=this.value" aria-label="Item — pick from your common items or type your own"></td>'
+  return '<tr class="'+(r[4]?"lowconf":"")+'"><td><div class="acwrap"><input class="acinput" data-row="'+i+'" value="'+esc(r[0])+'" autocomplete="off" aria-label="Item — tap the arrow to pick from your common items, or type your own"><button type="button" class="acbtn" data-row="'+i+'" aria-label="Show common items">▾</button><div class="aclist" data-row="'+i+'"></div></div></td>'
   +'<td>'+r[1]+'</td><td class="small">'+r[2]+'</td>'
   +'<td><input type="number" step="0.01" value="'+r[3].toFixed(2)+'" onchange="rec['+i+'][3]=parseFloat(this.value)||0;renderRec()" aria-label="Price" style="text-align:right"></td></tr>'}).join("");
  var t=rec.reduce(function(s,r){return s+r[3]},0);
  $("recTotal").textContent=money(t);
- $("match").innerHTML=Math.abs(t-49.03)<0.005?'<b style="color:var(--grn)">✓ matches</b>':'<b style="color:var(--bad)">✗ off by '+money(Math.abs(t-49.03))+' — check the highlighted rows</b>';}
+ $("match").innerHTML=Math.abs(t-49.03)<0.005?'<b style="color:var(--grn)">✓ matches</b>':'<b style="color:var(--bad)">✗ off by '+money(Math.abs(t-49.03))+' — check the highlighted rows</b>';bindAc();}
 /* ---- Receipt OCR (Fix 3): on-device Tesseract, bundled in www/ ----
    1) bundled Tesseract (tesseract/ + tessdata/eng.traineddata) — works
       offline; 2) CDN fallback if the bundle fails; 3) manual entry if
       OCR fails entirely. The photo never leaves this phone. */
-function loadScript(src){return new Promise(function(res,rej){var sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=function(){rej(new Error("could not load "+src))};document.head.appendChild(sc)})}
+function loadScript(src){return new Promise(function(res,rej){var done=false;var sc=document.createElement("script");sc.src=src;var to=setTimeout(function(){if(!done){done=true;rej(new Error("timed out loading "+src))}},15000);sc.onload=function(){if(!done){done=true;clearTimeout(to);res()}};sc.onerror=function(){if(!done){done=true;clearTimeout(to);rej(new Error("could not load "+src))}};document.head.appendChild(sc)})}
 function ocrStatus(t){var el=$("ocrStatus");if(el)el.innerHTML=t}
 function parseReceiptText(text){
  var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
@@ -557,30 +604,109 @@ function parseReceiptText(text){
  });
  return{store:store,date:date,rows:rows,total:total};
 }
+/* ---- Receipt OCR (v3 fix): why v2 got stuck at 0% ----
+   Diagnosed Dec 28, 2026 from the bundled Tesseract.js v6 code and
+   Roni's screen recording (stuck at 0% for 21 s, no error, no fallback):
+   1) The v2 logger only reported the "recognizing text" stage, so while
+      the worker was loading the core / language data / initialising the
+      bar sat at 0% with no visible progress at all.
+   2) There was NO timeout anywhere: if createWorker() or recognize()
+      hung (e.g. the worker failing to start inside the phone WebView),
+      the promise never settled, the catch never ran, and the CDN
+      fallback / manual entry never appeared. The user was trapped.
+   3) The photo went to OCR at full camera resolution (several MB, a
+      long receipt) — slow and memory-heavy in a phone WebView.
+   Fixes: stage-by-stage progress so the bar always moves; a hard
+   timeout on every OCR attempt (bundled, then CDN) so a hung worker
+   always falls through; the image is downscaled before OCR; and a
+   "Skip OCR" button is always visible while reading, so the user is
+   never trapped. The photo never leaves this phone for the bundled
+   attempt; the CDN fallback is the only network OCR, and it is only
+   used if the on-device reader fails. */
+function withTimeout(promise,ms,label){
+ var timer;
+ var timeout=new Promise(function(_,rej){timer=setTimeout(function(){rej(new Error(label+" timed out after "+Math.round(ms/1000)+" s"))},ms)});
+ return Promise.race([promise,timeout]).then(function(v){clearTimeout(timer);return v},
+  function(e){clearTimeout(timer);throw e});
+}
+function downscaleImage(dataUrl){
+ return new Promise(function(resolve){
+  /* Safety net: if the image never loads (or the WebView won't decode
+     it), give up after 5 s and OCR the original — never hang here. */
+  var done=false;
+  var guard=setTimeout(function(){if(!done){done=true;resolve(dataUrl)}},5000);
+  var img=new Image();
+  img.onload=function(){
+   if(done)return;done=true;clearTimeout(guard);
+   var maxSide=2000, w=img.naturalWidth, h=img.naturalHeight;
+   if(Math.max(w,h)<=maxSide){resolve(dataUrl);return}
+   var scale=maxSide/Math.max(w,h);
+   var cv=document.createElement("canvas");
+   cv.width=Math.round(w*scale); cv.height=Math.round(h*scale);
+   var ctx=cv.getContext("2d");
+   try{ctx.filter="grayscale(1) contrast(1.15)"}catch(e){}
+   ctx.drawImage(img,0,0,cv.width,cv.height);
+   resolve(cv.toDataURL("image/jpeg",0.85));
+  };
+  img.onerror=function(){if(!done){done=true;clearTimeout(guard);resolve(dataUrl)}};
+  img.src=dataUrl;
+ });
+}
+function ocrLogger(m,fileName){
+ var status=m.status||"", pct=Math.round((m.progress||0)*100);
+ var stage="", base=0;
+ if(status==="loading tesseract core"){stage="Loading the reader…";base=5;pct=base+Math.round(pct*0.15)}
+ else if(status==="loading language traineddata"){stage="Loading the language data…";base=20;pct=base+Math.round(pct*0.2)}
+ else if(status==="initializing tesseract"){stage="Starting the reader…";base=40;pct=base+Math.round(pct*0.1)}
+ else if(status==="recognizing text"){stage="Reading the receipt…";base=50;pct=base+Math.round(pct*0.5)}
+ else{stage=status.replace(/_/g," ");pct=Math.max(5,pct)}
+ ocrStatus(stage+" <b>"+esc(fileName)+"</b> on this phone… "+pct+"%");
+}
+function showSkipOcr(show){var b=$("skipOcrBtn");if(b)b.style.display=show?"inline-block":"none"}
+function manualReceiptRows(msg){
+ ocrStatus(msg);
+ rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0],["",1,"",0,0]];renderRec();
+}
 async function runOCR(dataUrl,fileName){
  var img=$("recImg");if(img){img.src=dataUrl;img.style.display="block"}
- ocrStatus("Reading <b>"+esc(fileName)+"</b> on this phone… 0%");
+ showSkipOcr(true);
+ ocrStatus("Preparing the photo…");
+ var small;
+ try{small=await downscaleImage(dataUrl)}catch(e){small=dataUrl}
  var worker=null;
  try{
   if(!window.Tesseract)await loadScript("tesseract/tesseract.min.js");
-  worker=await Tesseract.createWorker("eng",1,{workerPath:"tesseract/worker.min.js",corePath:"tesseract/tesseract-core-simd-lstm.js",langPath:"tessdata",gzip:false,logger:function(m){if(m.status==="recognizing text")ocrStatus("Reading <b>"+esc(fileName)+"</b> on this phone… "+Math.round(m.progress*100)+"%")}});
-  var res=await worker.recognize(dataUrl);
+  ocrStatus("Loading the reader… <b>"+esc(fileName)+"</b> on this phone… 5%");
+  worker=await withTimeout(
+   Tesseract.createWorker("eng",1,{workerPath:"tesseract/worker.min.js",corePath:"tesseract/tesseract-core-simd-lstm.js",langPath:"tessdata",gzip:false,logger:function(m){ocrLogger(m,fileName)}}),
+   45000,"On-device reader");
+  var res=await withTimeout(worker.recognize(small),60000,"On-device reading");
   await worker.terminate();worker=null;
+  showSkipOcr(false);
   applyOCRResult(res.data.text,fileName,res.data.confidence);
  }catch(e1){
+  try{if(worker){await worker.terminate()}}catch(e){}
+  worker=null;
+  var why=(e1&&e1.message)?e1.message:"unknown error";
+  ocrStatus("⚠️ The on-device reader didn’t start ("+esc(why)+") — trying the online reader…");
   try{
-   if(worker){try{await worker.terminate()}catch(e){}}
    if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js");
-   var w2=await Tesseract.createWorker("eng");
-   var r2=await w2.recognize(dataUrl);await w2.terminate();
+   var w2=await withTimeout(Tesseract.createWorker("eng"),45000,"Online reader");
+   var r2=await withTimeout(w2.recognize(small),60000,"Online reading");
+   await w2.terminate();
+   showSkipOcr(false);
    ocrStatus("⚠️ The on-device reader failed, so the online reader was used instead. Check every line below before saving.");
    applyOCRResult(r2.data.text,fileName,r2.data.confidence);
   }catch(e2){
-   ocrStatus("⚠️ <b>Couldn’t read this receipt automatically.</b> The photo is shown above — type the items in below (the dropdown lists your common items) and save when the total looks right.");
-   rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0],["",1,"",0,0]];renderRec();
+   showSkipOcr(false);
+   manualReceiptRows("⚠️ <b>Couldn’t read this receipt automatically.</b> ("+esc((e2&&e2.message)||"reader failed")+") The photo is shown above — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
   }
  }
 }
+$("skipOcrBtn").onclick=function(){
+ showSkipOcr(false);
+ manualReceiptRows("OCR skipped — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
+};
 function applyOCRResult(text,fileName,conf){
  var parsed=parseReceiptText(text);
  if(!parsed.rows.length){
