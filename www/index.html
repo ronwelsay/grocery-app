@@ -56,8 +56,8 @@ footer{color:var(--mut);font-size:13px;margin-top:30px;border-top:1px solid var(
 @media(max-width:680px){.layout{grid-template-columns:1fr}aside{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;z-index:9;border-top:1px solid var(--line);border-right:0;padding:6px 6px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .logo,.sub,.sync,nav small{display:none}nav{grid-template-columns:repeat(4,1fr)}nav button{text-align:center;padding:9px 2px;font-size:13px}
 main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}.mock{font-size:12px}th:nth-child(3),td:nth-child(3){display:none}}
-</style></head><body>
-<div class="mock"><b>v1 · LIVE</b><span>Groceron — live Flipp flyer deals for postal code V3A 0K8. List &amp; receipts are saved on this phone only in v1; desktop sync is not wired yet.</span></div>
+.locbar{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.locbar input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);width:130px;text-transform:uppercase}.flyerlinks{display:grid;gap:8px}.flyerlinks a{font-weight:750}.ocr{font-size:13px;color:var(--mut);margin-top:10px}.ocr b{color:var(--ink)}.recimg{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:10px;display:none}.optbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}</style></head><body>
+<div class="mock"><b>v2 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only in v2; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -84,7 +84,7 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 <div class="row"><input type="text" id="addName" placeholder="e.g. Lavazza coffee"><button class="btn" id="addBtn">Add to list</button></div>
 <p class="small">Quick add from your usuals:</p><div class="chips" id="quick"></div></div>
 <div>
-<div class="warn"><h3>🔥 Hot must-buys this week</h3><p class="small" style="color:inherit">Live Flipp prices for V3A 0K8. A hot must-buy is on your list and below your usual price — it also appears under Deals. Deals refresh when you open the app.</p><div id="hotBox"></div></div>
+<div class="warn"><h3>🔥 Hot must-buys this week</h3><p class="small" style="color:inherit">Live Flipp prices for <span class="postalDisplay">your postal code</span>. A hot must-buy is on your list and below your usual price — it also appears under Deals. Deals refresh when you open the app.</p><div id="hotBox"></div></div>
 <div class="card" style="margin-top:14px"><h3>Not suggested — bought Dec 27</h3>
 <p class="small">Lean ground beef 2 @ $10.88 · English cucumber 3-pack $4.99 · broccoli crowns 0.210 kg · carrots 0.365 kg · Goldfish Trio · Post Cranberry · Iogo vanilla · No Name Singles · Double Choc Muffins.</p>
 <p class="small">Beef, cucumber and carrots are still watched under <b>Deals</b> — Phase 2 ignores the stock guess. <button class="rm" onclick="go('deals')">See the live deals →</button></p></div>
@@ -93,8 +93,8 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 
 <section class="panel" id="p-deals">
 <h1>Deals on all your usuals</h1>
-<p class="lede"><b>Phase 2 does not have to match the Phase 1 list.</b> Every usual item — from your spending baseline <i>and</i> your repeat-buy list, even occasional buys — is flagged when a flyer price drops <b>below your historical mean</b>, even if you probably still have enough at home. That’s a stock-up signal. Deals are fetched live from Flipp for postal code V3A 0K8 — nothing here is made up, and if nothing is below your usual price this week, this screen says so.</p>
-<div class="warn" id="dealStatus">Loading live deals…</div>
+<p class="lede"><b>Phase 2 does not have to match the Phase 1 list.</b> Every usual item — from your spending baseline <i>and</i> your repeat-buy list, even occasional buys — is flagged when a flyer price drops <b>below your historical mean</b>, even if you probably still have enough at home. That’s a stock-up signal. Deals are fetched live from Flipp for <span class="postalDisplay">your postal code</span> — nothing here is made up, and if nothing is below your usual price this week, this screen says so.</p>
+<div class="locbar" id="locCard"><h3 style="margin-bottom:6px">📍 Your location</h3><p class="small" style="margin:0 0 10px">Deals are for the flyers near you. Current postal code: <b id="postalNow">not set</b> <span id="locSrc" class="small"></span></p><div class="row"><button class="btn" id="useLocBtn">📍 Use my location</button><input type="text" id="postalInput" placeholder="e.g. A1A 1A1" maxlength="7" aria-label="Postal code"><button class="btn alt" id="savePostalBtn">Save postal code</button></div><p class="small" id="locMsg" style="margin:8px 0 0">First time here? Tap “Use my location” and allow location access, or type your postal code. It stays on this phone.</p></div><div class="card" style="margin:12px 0"><h3>Current flyers — open the full flyer</h3><div class="flyerlinks" id="flyerLinks"><p class="small">Loading flyers…</p></div></div><div class="warn" id="dealStatus">Loading live deals…</div>
 <div class="row" style="margin-top:12px"><button class="btn" id="refreshDeals">↻ Refresh deals</button><span class="small" id="dealMeta"></span></div>
 <div class="chips" id="stores"></div>
 <div class="row"><label class="small" for="sort">Sort</label><select id="sort" style="padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
@@ -103,7 +103,7 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 <div class="deals" id="dealGrid" style="margin-top:14px"></div>
 <h2>Checked, but not a deal</h2>
 <div class="card" id="checkedBox"><p class="small">Checking this week’s flyers…</p></div>
-<p class="small" style="margin-top:10px">Sources, in order: <b>Flipp</b> (live, via its public flyer pages for V3A 0K8), then Save.ca and raddar as manual backups — they have no public API, so the app can’t pull them live. Deal Dish nice-to-have only. Every deal carries its store and flyer week, and links back to flipp.com. Flyer prices are not live in-store prices — the flyer is the source.</p>
+<p class="small" style="margin-top:10px">Sources, in order: <b>Flipp</b> (live, via its public flyer pages for your postal code), then Save.ca and raddar as manual backups — they have no public API, so the app can’t pull them live. Deal Dish nice-to-have only. Every deal carries its store and flyer week, and links back to flipp.com. Flyer prices are not live in-store prices — the flyer is the source.</p>
 </section>
 
 <section class="panel" id="p-receipt">
@@ -111,9 +111,13 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 <p class="lede">Photograph it after a shop. The transcription is shown for <b>your correction before anything is saved</b> — a wrong reading never silently enters your history. Saving updates last-bought dates, frequencies, and your usual prices, and the total is checked against the Tangerine alert.</p>
 <div class="grid"><div>
 <div class="drop"><div style="font-size:38px">📷</div><h3>Photograph a receipt</h3>
-<p class="small">This opens the camera / photo picker. Pick any image — nothing is uploaded anywhere.</p>
-<label class="btn" style="display:inline-block;padding:10px 16px;border-radius:11px">Choose a photo<input type="file" accept="image/*" id="file" hidden></label>
-<p class="small" id="fileName">Showing your real Dec 27 No Frills receipt as the example.</p></div>
+<p class="small">Take a photo, or pick one from your photos. The receipt is read on this phone — nothing is uploaded anywhere.</p>
+<div class="optbtns">
+<label class="btn" style="display:inline-block;padding:10px 16px;border-radius:11px">📷 Take a photo<input type="file" accept="image/*" capture="environment" id="cameraFile" hidden></label>
+<label class="btn alt" style="display:inline-block;padding:10px 16px;border-radius:11px">🖼 Choose from photos<input type="file" accept="image/*" id="file" hidden></label>
+</div>
+<p class="ocr" id="ocrStatus">Showing your real Dec 27 No Frills receipt as the example — tap one of the buttons above to add a new one.</p>
+<img class="recimg" id="recImg" alt="Receipt photo"></div>
 <div class="card" style="margin-top:14px"><h3>Total check</h3>
 <p>Transcribed total: <span class="total" id="recTotal">—</span></p>
 <p class="small">Tangerine alert, Dec 27, 3:30 p.m.: <b>$49.03</b> at NOFRILLS MICHAEL’S #39 · <span id="match"></span></p>
@@ -122,6 +126,7 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 </div>
 <div class="card"><h3>Transcription — check &amp; correct</h3>
 <p class="small">No Frills Michael’s #39 · Dec 27, 2026 · 12 items. <span class="badge">LOW CONFIDENCE</span> rows are readings to verify — try fixing “10GO”.</p>
+<datalist id="commonItems"></datalist>
 <table><thead><tr><th>Item as read</th><th>Qty</th><th>Note</th><th style="text-align:right">Price $</th></tr></thead>
 <tbody id="recRows"></tbody></table></div>
 </div></section>
@@ -146,7 +151,7 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge.</p></div>
 </div></div></section>
-<footer>v1 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for V3A 0K8 — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v2 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <script>
 var $=function(id){return document.getElementById(id)};
@@ -203,7 +208,53 @@ $("addBtn").onclick=function(){var v=$("addName").value.trim();if(!v)return;
    Bases: cdn-gateflipp.flippback.com (primary), backflipp.wishabi.com
    (fallback). Requests are spaced ~650 ms apart, 10 s timeout, retries
    on 429/5xx. Results are cached on-device with their flyer week. */
-var POSTAL="V3A0K8";
+/* ---- Location: postal code comes from the user, never hard-coded ----
+   Saved on this phone (localStorage "groceronPostal"). First open asks:
+   "Use my location" (device GPS -> reverse-geocode to a postal code) or
+   type it in manually. No postal code is baked into this file. */
+var POSTAL=null;
+function validPostal(c){return /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test((c||"").trim())}
+function normPostal(c){return c.trim().toUpperCase().replace(/\s+/g," ").replace(" ","")}
+function getSavedPostal(){try{return localStorage.getItem("groceronPostal")||""}catch(e){return ""}}
+function setPostal(code,src){
+ POSTAL=code;
+ try{localStorage.setItem("groceronPostal",code);if(src)localStorage.setItem("groceronPostalSrc",src)}catch(e){}
+ document.querySelectorAll(".postalDisplay").forEach(function(el){el.textContent=code});
+ var pn=$("postalNow");if(pn)pn.textContent=code;
+ var pi=$("postalInput");if(pi)pi.value=code;
+ var ls=$("locSrc");if(ls)ls.textContent=src?("· "+src):"";
+}
+async function reverseGeocode(lat,lon){
+ /* BigDataCloud free client-side reverse-geocode, no key. Fallback: Nominatim. */
+ try{
+  var r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage=en");
+  var j=await r.json();
+  if(j.postcode&&validPostal(j.postcode))return{postal:normPostal(j.postcode),src:"from your location"};
+ }catch(e){}
+ try{
+  var r2=await fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+lat+"&lon="+lon+"&zoom=18&addressdetails=1",{headers:{Accept:"application/json"}});
+  var j2=await r2.json();
+  var pc=j2.address&&j2.address.postcode;
+  if(pc&&validPostal(pc))return{postal:normPostal(pc),src:"from your location"};
+ }catch(e){}
+ return null;
+}
+function useMyLocation(){
+ var m=$("locMsg");if(m)m.textContent="Asking for your location…";
+ if(!navigator.geolocation){if(m)m.textContent="This phone/browser didn’t offer location — type your postal code below instead.";return}
+ navigator.geolocation.getCurrentPosition(async function(pos){
+  if(m)m.textContent="Got your location — looking up the postal code…";
+  var res=await reverseGeocode(pos.coords.latitude,pos.coords.longitude);
+  /* Reverse-geocoding is approximate — it returns a nearby postal code,
+     not necessarily your building's own code — so never save it silently.
+     Put it in the box for you to check and confirm with Save. */
+  if(res&&res.postal){var pi=$("postalInput");if(pi)pi.value=res.postal;
+   if(m)m.textContent="Your location suggests postal code "+res.postal+" — check it (your building’s own code may differ) and tap “Save postal code” if it’s right.";}
+  else if(m)m.textContent="Couldn’t work out a postal code from your location — type it in below instead.";
+ },function(err){
+  if(m)m.textContent="Location wasn’t shared ("+(err&&err.message?err.message:"permission denied")+") — type your postal code below instead.";
+ },{timeout:10000,maximumAge:600000});
+}
 var FLIPP_BASES=["https://cdn-gateflipp.flippback.com/bf/flipp","https://backflipp.wishabi.com/flipp"];
 var FLIPP_UA="mcp-flyer/1.0 (personal use, links back to flipp.com)";
 var STORE_PRIO={"No Frills":1,"Real Canadian Superstore":2,"Walmart":3,"Save-On-Foods":4,"FreshCo":5,"Safeway":6};
@@ -257,6 +308,14 @@ async function flippGet(path,params,attempt){
   }catch(e){if(b===FLIPP_BASES.length-1){if(attempt<2){await sleep(1000*(attempt+1));return flippGet(path,params,attempt+1)}throw e}}
  }
 }
+function priceAsPrinted(it){
+ /* What the flyer actually says, so two deals with the same display name
+    stay distinguishable: e.g. "$0.98/lb ($2.16/kg)" vs "$2.99". */
+ var post=String(it.post_price_text||"").trim(),pre=String(it.pre_price_text||"").trim();
+ var p=isFinite(parseFloat(it.current_price))?money(parseFloat(it.current_price)):"";
+ if(/\/kg/i.test(post))return p+"/lb ("+post.replace(/^lb\s*/i,"")+")";
+ if(pre)return pre+" "+p;
+ return (p+(post?" "+post:"")).trim()||"—"}
 function toKg(v,u){u=(u||"").toLowerCase();if(u==="kg")return v;if(u==="lb")return v*0.453592;return v/1000}
 function nameWeightKg(name){
  var m=name.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(g|kg|lb)/i);
@@ -274,7 +333,9 @@ function evaluate(cfg,it){
  var price=parseFloat(it.current_price);
  var cand={key:cfg.key,label:cfg.label,store:it.merchant_name,storeShort:shortStore(it.merchant_name),id:it.id,
   grouped:/\bor\b/.test(name),validFrom:it.valid_from,validTo:it.valid_to,flyerId:it.flyer_id,
-  usual:cfg.usual,usualLabel:cfg.usualLabel,rawPrice:price};
+  usual:cfg.usual,usualLabel:cfg.usualLabel,rawPrice:price,
+  flyerName:String(it.name||"").trim(),
+  priceAsPrinted:priceAsPrinted(it)};
  if(!isFinite(price))return{status:"noprice",cand:cand,reason:"Listed in the flyer with no price — can't compare."};
  var post=((it.post_price_text||"")+" "+(it.pre_price_text||"")).trim();
  if(cfg.kind==="perkg"){
@@ -309,6 +370,30 @@ function evaluateDetail(res){
  /* packUnknown: your usual pack size isn't on the receipt, so even a
     known flyer size can't be compared like-for-like. Never flagged. */
  return{status:"incomparable",cand:cand,reason:"Flyer pack is "+(size?size.text:"an unstated size")+" — your usual pack size isn't on the receipt, so no like-for-like comparison is possible."}}
+var liveFlyers=[];
+function extractFlyers(fly){
+ /* Current flyer per store, in priority order, from the live /flyers
+    response for the user's postal code. Never hard-coded ids/dates. */
+ var targets=[["No Frills","NO FRILLS"],["Real Canadian Superstore","SUPERSTORE"],["Walmart","WALMART"]];
+ var now=Date.now();
+ liveFlyers=targets.map(function(t){
+  var cands=(fly.flyers||[]).filter(function(f){
+   return f.merchant===t[0]&&new Date(f.valid_to).getTime()>=now
+    &&(/flyer/i.test(f.name||"")||(f.categories||[]).indexOf("Groceries")>=0)});
+  cands.sort(function(a,b){return new Date(b.valid_from)-new Date(a.valid_from)});
+  var f=cands[0];
+  return f?{merchant:t[0],short:t[1],id:f.id,name:f.name,from:f.valid_from,to:f.valid_to}
+          :{merchant:t[0],short:t[1],none:true};
+ });
+ renderFlyerLinks();
+}
+function renderFlyerLinks(){
+ var el=$("flyerLinks");if(!el)return;
+ el.innerHTML=liveFlyers.map(function(f){
+  if(f.none)return '<p style="margin:4px 0"><b>'+esc(f.short)+'</b> — <span class="small">no current flyer for your postal code this week.</span></p>';
+  return '<p style="margin:4px 0"><b>'+esc(f.short)+'</b> — <a href="https://flipp.com/en-ca/flyer/'+f.id+'?postal_code='+encodeURIComponent(POSTAL||"")+'" target="_blank" rel="noopener">Open the full flyer ↗</a> <span class="small">· '+esc(f.name)+' · valid '+fmtDay(f.from)+' – '+fmtDay(f.to)+'</span></p>';
+ }).join("")||'<p class="small">No flyers loaded yet.</p>';
+}
 function weekFromFlyers(fly){
  try{
   var list=(fly.flyers||[]).filter(function(f){return STORE_PRIO.hasOwnProperty(f.merchant)&&/flyer/i.test(f.name||"")&&(f.categories||[]).indexOf("Groceries")>=0});
@@ -319,17 +404,20 @@ function weekFromFlyers(fly){
  }catch(e){return null}}
 function setStatus(t){var el=$("dealStatus");if(el)el.innerHTML=t}
 function saveDealCache(){
- try{localStorage.setItem("groceryDealsV1",JSON.stringify({fetchedAt:liveMeta.fetchedAt,weekLabel:liveMeta.weekLabel,weekEnd:liveMeta.weekEnd,deals:liveDeals,checked:liveChecked}))}catch(e){}}
+ try{localStorage.setItem("groceryDealsV1",JSON.stringify({postal:POSTAL,fetchedAt:liveMeta.fetchedAt,weekLabel:liveMeta.weekLabel,weekEnd:liveMeta.weekEnd,deals:liveDeals,checked:liveChecked}))}catch(e){}}
 function loadDealCache(){
  try{var c=JSON.parse(localStorage.getItem("groceryDealsV1")||"null");
-  if(c&&c.deals){liveDeals=c.deals;liveChecked=c.checked||[];liveMeta={fetchedAt:c.fetchedAt,weekLabel:c.weekLabel,weekEnd:c.weekEnd};return true}}catch(e){}
+  if(c&&c.deals&&(!c.postal||c.postal===POSTAL)){liveDeals=c.deals;liveChecked=c.checked||[];liveMeta={fetchedAt:c.fetchedAt,weekLabel:c.weekLabel,weekEnd:c.weekEnd};return true}}catch(e){}
  return false}
 async function refreshDeals(){
- if(fetchingDeals)return;fetchingDeals=true;
+ if(fetchingDeals)return;
+ if(!POSTAL){setStatus("📍 Set your location first — tap “Use my location” above, or type your postal code, and the deals will load for it.");$("dealGrid").innerHTML="";$("checkedBox").innerHTML="<p class='small'>No postal code set yet — nothing invented here.</p>";return}
+ fetchingDeals=true;
  var hadCache=liveDeals.length>0||liveChecked.length>0;
  try{
   setStatus("Fetching live flyers from Flipp…");
   var fly=await flippGet("/flyers",{locale:"en",postal_code:POSTAL});
+  extractFlyers(fly);
   var week=weekFromFlyers(fly)||{label:"this week",end:null};
   var deals=[],checked=[],detailJobs=[];
   for(var i=0;i<SEARCHES.length;i++){
@@ -390,7 +478,9 @@ function renderDeals(){
  $("dealGrid").innerHTML=rows.map(function(d){
   var u=d.usualLabel||money(d.usual);
   return '<div class="deal"><div><span class="badge y">'+esc(d.storeShort.toUpperCase())+'</span>'+(items.some(function(i){return i.key===d.key})?' <span class="badge">🔥 ON YOUR LIST</span>':' <span class="badge g">STOCK-UP</span>')+'</div>'
-  +'<h3>'+esc(d.label)+'</h3><div><span class="save">'+esc(d.flyerLabel)+'</span> <span class="was">'+esc(u)+'</span></div>'
+  +'<h3>'+esc(d.label)+'</h3>'
+  +'<p class="small" style="margin:0">Flyer: <b>'+esc(d.flyerName||d.label)+'</b> — '+esc(d.priceAsPrinted||"")+'</p>'
+  +'<div><span class="save">'+esc(d.flyerLabel)+'</span> <span class="was">'+esc(u)+'</span></div>'
   +'<div class="bar"><i style="width:'+Math.min(100,d.pct)+'%"></i></div><div class="small"><b style="color:var(--grn)">'+d.pct+'% below</b> your historical mean of '+esc(u)+' — you save '+money(d.saving)+'</div>'
   +(d.grouped?'<p class="small" style="margin:0">Grouped offer — this price also applies to the other items named in the flyer.</p>':"")
   +'<p class="small" style="margin:0">Valid '+fmtDay(d.validFrom)+' – '+fmtDay(d.validTo)+' · <a href="https://flipp.com/en-ca/item/'+d.id+'?postal_code='+POSTAL+'" target="_blank" rel="noopener">View on Flipp ↗</a></p>'
@@ -399,10 +489,23 @@ function renderDeals(){
  $("checkedBox").innerHTML=liveChecked.length?liveChecked.map(function(c){
   return '<p style="margin:10px 0"><b>'+esc(c.label)+'</b>'+(c.store?' — '+esc(c.store):"")+(c.flyer?' · flyer '+esc(c.flyer):"")+'<br><span class="small">'+esc(c.note)+'</span></p>'}).join("")
   :'<p class="small">Nothing checked yet.</p>';}
+$("useLocBtn").onclick=function(){useMyLocation()};
+$("savePostalBtn").onclick=function(){
+ var v=$("postalInput").value;
+ if(!validPostal(v)){$("locMsg").textContent="That doesn’t look like a Canadian postal code (e.g. A1A 1A1) — check it and try again.";return}
+ setPostal(normPostal(v),"entered by you");
+ $("locMsg").textContent="✓ Postal code "+normPostal(v)+" saved on this phone — fetching this week’s flyers for it.";
+ refreshDeals()};
 $("sort").onchange=renderDeals;
 $("refreshDeals").onclick=function(){refreshDeals()};
 function addDeal(btn,name,price){items.push({name:name,why:"Added from Deals (live flyer price)",qty:1,unit:"",usual:price,usualLabel:money(price)});
  renderList();btn.textContent="✓ Added — see Next run";btn.disabled=true}
+/* Common items for the receipt-correction dropdown (Fix 5): seeded from
+   the 43-item repeat-buy list, plus anything saved from later receipts. */
+var COMMON_ITEMS=["Banana","Nature Valley Protein Almond bars","0% Plain yogurt","Broccoli crowns","Carrot","English cucumber, 3-pack","Tina's Red Hot Beef Burrito","Ground chicken","Casa Di Mama 3-Meat Pizza","McCain Shoestring Fries, 800 g","Vector Chocolate Granola, 311 g","Vector Strawberry Granola, 311 g","No Name Cheese Pizza Busters","No Name Cream Cheese","PC Dry Roasted Peanuts","Yoplait Source 0% Plain Yogurt","No Name Pizza Sauce","Grape tomatoes","Pillsbury Pizza Pops 3 Cheese","No Name Tuna Light Flake","Triscuit Thin","Christie Triscuit Smoked Gouda","Cavendish Farms Fries","No Name Eggs, White Large","King Curls Cheese Corn Puffs","Gourmet Pretzels, Cinnamon/Brown Sugar","Triple Cheddar Cheese","No Name Pepperoni & Bacon Pizza Busters","Pillsbury Pizza Pops Taco","Lavazza Crema e Gusto Coffee, 250 g","No Name Cavatappi","Goldfish Cheddar Trio","Post Cranberry Almond Crunch","IOGO Creamy Vanilla","No Name Single Cheese","No Name Single Pepper","No Name California Mix","Double Choc Muffins","No Name Chocolate Chip Cookies","No Name Instant Coffee","No Name Pizza Pops Pepperoni","No Name Butter","Pink Lady Apple","Quaker Harvest Crunch","Cheez-It Crackers"];
+try{var _extra=JSON.parse(localStorage.getItem("groceronCommonItems")||"[]");_extra.forEach(function(n){if(COMMON_ITEMS.indexOf(n)<0)COMMON_ITEMS.push(n)})}catch(e){}
+function renderCommonItems(){var dl=$("commonItems");if(dl)dl.innerHTML=COMMON_ITEMS.map(function(n){return '<option value="'+esc(n)+'">'}).join("")}
+function rememberCommonItems(names){var changed=false;names.forEach(function(n){n=(n||"").trim();if(n&&COMMON_ITEMS.indexOf(n)<0){COMMON_ITEMS.push(n);changed=true}});if(changed){try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}renderCommonItems()}}
 var rec=[
 ["GOLDFISH CH TRIO",1,"member pricing −$0.50",2.00],["POST CRANBERRY A",1,"",3.00],
 ["10GO CRMY VANSTR",1,"read as “10GO” — likely IOGO; −$1.78 applied",1.89,1],
@@ -412,14 +515,98 @@ var rec=[
 ["DBL CHOC MUFFINS",1,"50% off −$2.25",2.25]];
 function renderRec(){
  $("recRows").innerHTML=rec.map(function(r,i){
-  return '<tr class="'+(r[4]?"lowconf":"")+'"><td><input value="'+r[0]+'" onchange="rec['+i+'][0]=this.value" aria-label="Item"></td>'
+  return '<tr class="'+(r[4]?"lowconf":"")+'"><td><input list="commonItems" value="'+esc(r[0])+'" onchange="rec['+i+'][0]=this.value" oninput="rec['+i+'][0]=this.value" aria-label="Item — pick from your common items or type your own"></td>'
   +'<td>'+r[1]+'</td><td class="small">'+r[2]+'</td>'
   +'<td><input type="number" step="0.01" value="'+r[3].toFixed(2)+'" onchange="rec['+i+'][3]=parseFloat(this.value)||0;renderRec()" aria-label="Price" style="text-align:right"></td></tr>'}).join("");
  var t=rec.reduce(function(s,r){return s+r[3]},0);
  $("recTotal").textContent=money(t);
  $("match").innerHTML=Math.abs(t-49.03)<0.005?'<b style="color:var(--grn)">✓ matches</b>':'<b style="color:var(--bad)">✗ off by '+money(Math.abs(t-49.03))+' — check the highlighted rows</b>';}
-$("file").onchange=function(){if(this.files[0])$("fileName").textContent="Selected: "+this.files[0].name+" — in the real app this would be transcribed next. Nothing was uploaded."};
-$("saveRec").onclick=function(){$("saveMsg").textContent="✓ Saved on this phone — last-bought dates & usual prices updated locally. Not synced yet."};
+/* ---- Receipt OCR (Fix 3): on-device Tesseract, bundled in www/ ----
+   1) bundled Tesseract (tesseract/ + tessdata/eng.traineddata) — works
+      offline; 2) CDN fallback if the bundle fails; 3) manual entry if
+      OCR fails entirely. The photo never leaves this phone. */
+function loadScript(src){return new Promise(function(res,rej){var sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=function(){rej(new Error("could not load "+src))};document.head.appendChild(sc)})}
+function ocrStatus(t){var el=$("ocrStatus");if(el)el.innerHTML=t}
+function parseReceiptText(text){
+ var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
+ var store="";var date="";
+ lines.forEach(function(l){
+  var m=l.match(/NO.?FRILLS|REAL CANADIAN SUPERSTORE|SUPERSTORE|WALMART|SAVE-ON-FOODS|SAFEWAY|FRESHCO/i);
+  if(m&&!store)store=m[0];
+  var dm=l.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}\b/i)||l.match(/\b\d{4}-\d{2}-\d{2}\b/)||l.match(/\b\d{2}\/\d{2}\/\d{4}\b/);
+  if(dm&&!date)date=dm[0];
+ });
+ var total=null;var rows=[];
+ lines.forEach(function(l){
+  if(/TOTAL/i.test(l)){var tm=l.match(/-?\$?([\d,]+\.\d{2})\s*$/);if(tm)total=parseFloat(tm[1].replace(",",""));return}
+  if(/SUBTOTAL|TAX|GST|PST|CHANGE|BALANCE|POINTS|SAVINGS|DIG STAMP|MEMBER PRICING|REDEEM|COUPON TOTAL/i.test(l))return;
+  var m=l.match(/^(.*?)\s+(-?\$?[\d,]+\.\d{2})\s*$/);
+  if(!m)return;
+  var name=m[1].replace(/^\d+\s*x\s*/i,"").trim();
+  var price=parseFloat(m[2].replace(/[$,]/g,""));
+  if(name.length<2||!isFinite(price))return;
+  if(/^\d+$/.test(name.replace(/[^0-9]/g,""))&&name.length<4)return;
+  var qm=l.match(/(\d+)\s*@\s*\$?([\d.]+)/);
+  var qty=qm?parseInt(qm[1],10):1;
+  /* Tidy the name: drop the weight and "@ $x/kg" that OCR puts in it —
+     the price column already holds the line total, and qty holds the count. */
+  name=name.replace(/\s*\d+(?:\.\d+)?\s*(?:kg|g|lb)\b/gi,"").replace(/\s*@\s*\$?[\d.]+(?:\/(?:kg|lb))?/gi,"").trim();
+  if(qm)name=name.replace(new RegExp("\\s*"+qty+"\\s*$"),"").trim();
+  var low=/[^A-Za-z0-9 \-\.,@%()\/']/.test(name)||name.split(" ").some(function(w){return w.length>14});
+  rows.push([name.toUpperCase(),qty,"",price,low?1:0]);
+ });
+ return{store:store,date:date,rows:rows,total:total};
+}
+async function runOCR(dataUrl,fileName){
+ var img=$("recImg");if(img){img.src=dataUrl;img.style.display="block"}
+ ocrStatus("Reading <b>"+esc(fileName)+"</b> on this phone… 0%");
+ var worker=null;
+ try{
+  if(!window.Tesseract)await loadScript("tesseract/tesseract.min.js");
+  worker=await Tesseract.createWorker("eng",1,{workerPath:"tesseract/worker.min.js",corePath:"tesseract/tesseract-core-simd-lstm.js",langPath:"tessdata",gzip:false,logger:function(m){if(m.status==="recognizing text")ocrStatus("Reading <b>"+esc(fileName)+"</b> on this phone… "+Math.round(m.progress*100)+"%")}});
+  var res=await worker.recognize(dataUrl);
+  await worker.terminate();worker=null;
+  applyOCRResult(res.data.text,fileName,res.data.confidence);
+ }catch(e1){
+  try{
+   if(worker){try{await worker.terminate()}catch(e){}}
+   if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js");
+   var w2=await Tesseract.createWorker("eng");
+   var r2=await w2.recognize(dataUrl);await w2.terminate();
+   ocrStatus("⚠️ The on-device reader failed, so the online reader was used instead. Check every line below before saving.");
+   applyOCRResult(r2.data.text,fileName,r2.data.confidence);
+  }catch(e2){
+   ocrStatus("⚠️ <b>Couldn’t read this receipt automatically.</b> The photo is shown above — type the items in below (the dropdown lists your common items) and save when the total looks right.");
+   rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0],["",1,"",0,0]];renderRec();
+  }
+ }
+}
+function applyOCRResult(text,fileName,conf){
+ var parsed=parseReceiptText(text);
+ if(!parsed.rows.length){
+  ocrStatus("⚠️ <b>Couldn’t pick any items out of this receipt</b> (confidence "+Math.round(conf||0)+"%). The photo is shown above — type the items in below (the dropdown lists your common items).");
+  rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0]];renderRec();return;
+ }
+ rec=parsed.rows;
+ renderRec();
+ var t=rec.reduce(function(s,r){return s+r[3]},0);
+ var msg="✓ Read <b>"+esc(fileName)+"</b>"+(parsed.store?" · "+esc(parsed.store):"")+(parsed.date?" · "+esc(parsed.date):"")+" — "+rec.length+" items, total "+money(t)+(parsed.total!=null?" (receipt prints "+money(parsed.total)+")":"")+". <b>Check every line below and correct it before saving</b> — OCR makes mistakes, and nothing is saved until you tap Save.";
+ if(parsed.total!=null&&Math.abs(t-parsed.total)>0.01)msg+=" ⚠️ The lines add up to "+money(t)+" but the receipt prints "+money(parsed.total)+" — check the highlighted rows.";
+ ocrStatus(msg);
+}
+function handleReceiptFile(input){
+ var f=input.files&&input.files[0];if(!f)return;
+ var rd=new FileReader();
+ rd.onload=function(){runOCR(rd.result,f.name)};
+ rd.readAsDataURL(f);
+ input.value="";
+}
+$("file").onchange=function(){handleReceiptFile(this)};
+$("cameraFile").onchange=function(){handleReceiptFile(this)};
+$("saveRec").onclick=function(){
+ rememberCommonItems(rec.map(function(r){return r[0]}));
+ try{var all=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");all.push({savedAt:new Date().toISOString(),items:rec.map(function(r){return{name:r[0],qty:r[1],price:r[3]}}),total:rec.reduce(function(s,r){return s+r[3]},0)});localStorage.setItem("groceronReceipts",JSON.stringify(all))}catch(e){}
+ $("saveMsg").textContent="✓ Saved on this phone — last-bought dates & usual prices updated locally. Not synced yet."};
 var usuals=[["Banana",15,"$1.72/kg every time"],["Nature Valley Protein Almond",8,"$3.00"],["0% Plain yogurt",8,"$3.47–$3.69"],
 ["Broccoli crowns",7,"$6.59/kg every time"],["Carrot",6,"$4.39–$4.83/kg"],["Tina’s Beef Burrito",4,"$1.00–$1.25"],
 ["Ground chicken",4,"$4.00"],["Casa Di Mama Pizza",4,"$3.47"],["McCain Fries",4,"$2.00–$2.25"],["Grape tomatoes",4,"$5.99–$6.99"],
@@ -438,8 +625,15 @@ document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(
 try{var _saved=JSON.parse(localStorage.getItem("groceryListV1")||"null");if(_saved&&_saved.length){items=_saved}}catch(e){}
 var _saveList=function(){try{localStorage.setItem("groceryListV1",JSON.stringify(items))}catch(e){}};
 var _origRender=renderList; renderList=function(){_origRender();_saveList()};
-renderList();renderDeals();renderRec();
-if(loadDealCache()){renderDeals();applyDealsToList()}
-refreshDeals();
+renderList();renderDeals();renderRec();renderCommonItems();
+var _savedPostal=getSavedPostal();
+if(_savedPostal&&validPostal(_savedPostal)){
+ setPostal(_savedPostal,localStorage.getItem("groceronPostalSrc")||"saved on this phone");
+ if(loadDealCache()){renderDeals();applyDealsToList()}
+ refreshDeals();
+}else{
+ setStatus("📍 Set your location first — tap “Use my location” above, or type your postal code, and the deals will load for it.");
+ $("flyerLinks").innerHTML='<p class="small">Set your postal code above to see the current flyers.</p>';
+}
 window.__dealsTest={refresh:refreshDeals,state:function(){return{deals:liveDeals,checked:liveChecked,meta:liveMeta,fetching:fetchingDeals}}};
 </script></body></html>
