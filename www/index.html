@@ -57,7 +57,7 @@ footer{color:var(--mut);font-size:13px;margin-top:30px;border-top:1px solid var(
 .logo,.sub,.sync,nav small{display:none}nav{grid-template-columns:repeat(4,1fr)}nav button{text-align:center;padding:9px 2px;font-size:13px}
 main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}.mock{font-size:12px}th:nth-child(3),td:nth-child(3){display:none}}
 </style></head><body>
-<div class="mock"><b>v1</b><span>Grocery List — your real items &amp; prices. Flyer deals are <u>example deals</u>, not live. List &amp; receipts are saved on this phone only in v1; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v1 · LIVE</b><span>Grocery List — live Flipp flyer deals for postal code V3A 0K8. List &amp; receipts are saved on this phone only in v1; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Grocery<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -73,36 +73,37 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 <p class="lede">A <b>guesstimate</b> from your buying history, not a final list. Last shop <b>Sunday, Dec 27</b> at No Frills Michael’s #39 ($49.03) — you shop about every 3 days, so this is pitched at a <b>Wednesday, Dec 30</b> run. Edit, remove, or tick off as you go. The app can’t see your fridge.</p>
 <div class="kpis">
 <div class="kpi"><b id="kCount">9 items</b><span>suggested</span></div>
-<div class="kpi"><b id="kHot">3 hot</b><span>must-buys on sale ↓</span></div>
-<div class="kpi"><b id="kEst">—</b><span>est. at usual / example flyer prices</span></div>
+<div class="kpi"><b id="kHot">0 hot</b><span>must-buys on sale ↓</span></div>
+<div class="kpi"><b id="kEst">—</b><span>est. at usual / live flyer prices</span></div>
 <div class="kpi"><b>216,950</b><span>PC Optimum pts (Dec 27)</span></div></div>
 <div class="grid" style="margin-top:16px">
 <div class="card"><h3>Your list <span class="badge grey">PHASE 1</span></h3>
-<p class="small">🔥 = on your list <b>and</b> on sale below your usual price — a hot must-buy, highlighted here so you don’t miss it in the store. It also appears under Deals.</p>
+<p class="small">🔥 = on your list <b>and</b> on sale below your usual price in this week’s live flyers — a hot must-buy, highlighted here so you don’t miss it in the store. It also appears under Deals.</p>
 <div id="list"></div>
 <h2 style="margin-top:20px">Add something</h2>
 <div class="row"><input type="text" id="addName" placeholder="e.g. Lavazza coffee"><button class="btn" id="addBtn">Add to list</button></div>
 <p class="small">Quick add from your usuals:</p><div class="chips" id="quick"></div></div>
 <div>
-<div class="warn"><h3>🔥 Hot must-buys this week</h3><p class="small" style="color:inherit">Example flyer prices, week of Dec 25–31. In v1 these are example deals: Flipp first, then Save.ca / raddar — every deal labelled with store + flyer week, never as a live in-store price.</p><div id="hotBox"></div></div>
+<div class="warn"><h3>🔥 Hot must-buys this week</h3><p class="small" style="color:inherit">Live Flipp prices for V3A 0K8. A hot must-buy is on your list and below your usual price — it also appears under Deals. Deals refresh when you open the app.</p><div id="hotBox"></div></div>
 <div class="card" style="margin-top:14px"><h3>Not suggested — bought Dec 27</h3>
 <p class="small">Lean ground beef 2 @ $10.88 · English cucumber 3-pack $4.99 · broccoli crowns 0.210 kg · carrots 0.365 kg · Goldfish Trio · Post Cranberry · Iogo vanilla · No Name Singles · Double Choc Muffins.</p>
-<p class="small">Beef is still flagged under <b>Deals</b> — Phase 2 ignores the stock guess. <button class="rm" onclick="go('deals')">See why →</button></p></div>
+<p class="small">Beef, cucumber and carrots are still watched under <b>Deals</b> — Phase 2 ignores the stock guess. <button class="rm" onclick="go('deals')">See the live deals →</button></p></div>
 <div class="note" style="margin-top:14px"><h3>Receipt offer (manual note)</h3><p class="small" style="color:inherit">Dec 27 receipt: <b>1,250 pts on PC Blue Menu Sparkling Water</b> (12 × 355 mL) — unlock in the PC Optimum app. No live PC Optimum offers in this app: there’s no official API, so receipt-printed offers are shown as notes like this.</p></div>
 </div></div></section>
 
 <section class="panel" id="p-deals">
 <h1>Deals on all your usuals</h1>
-<p class="lede"><b>Phase 2 does not have to match the Phase 1 list.</b> Every usual item — from your spending baseline <i>and</i> your repeat-buy list, even occasional buys — is flagged when a flyer price drops <b>below your historical mean</b>, even if you probably still have enough at home. That’s a stock-up signal.</p>
-<div class="warn"><b>Example deals</b> — flyer week Dec 25–31. Sources, in order: <b>Flipp</b> first, then <b>Save.ca</b> and <b>raddar</b>; Deal Dish nice-to-have only. Stores in your priority order below.</div>
+<p class="lede"><b>Phase 2 does not have to match the Phase 1 list.</b> Every usual item — from your spending baseline <i>and</i> your repeat-buy list, even occasional buys — is flagged when a flyer price drops <b>below your historical mean</b>, even if you probably still have enough at home. That’s a stock-up signal. Deals are fetched live from Flipp for postal code V3A 0K8 — nothing here is made up, and if nothing is below your usual price this week, this screen says so.</p>
+<div class="warn" id="dealStatus">Loading live deals…</div>
+<div class="row" style="margin-top:12px"><button class="btn" id="refreshDeals">↻ Refresh deals</button><span class="small" id="dealMeta"></span></div>
 <div class="chips" id="stores"></div>
 <div class="row"><label class="small" for="sort">Sort</label><select id="sort" style="padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
 <option value="save">Biggest saving vs your usual</option><option value="store">Store priority (No Frills first)</option></select>
 <span class="small" id="dealCount"></span></div>
 <div class="deals" id="dealGrid" style="margin-top:14px"></div>
 <h2>Checked, but not a deal</h2>
-<div class="card"><b>Vector Chocolate Granola — Safeway flyer $4.99</b> <span class="badge grey">EXAMPLE</span>
-<p class="small">Below the $6.29 shelf price you’ve paid 3 times — but your $3.00 Vector coupon makes your real usual price <b>$3.29 net</b>. The flyer doesn’t beat that, so it isn’t flagged. Comparisons use what you actually pay, coupons included.</p></div>
+<div class="card" id="checkedBox"><p class="small">Checking this week’s flyers…</p></div>
+<p class="small" style="margin-top:10px">Sources, in order: <b>Flipp</b> (live, via its public flyer pages for V3A 0K8), then Save.ca and raddar as manual backups — they have no public API, so the app can’t pull them live. Deal Dish nice-to-have only. Every deal carries its store and flyer week, and links back to flipp.com. Flyer prices are not live in-store prices — the flyer is the source.</p>
 </section>
 
 <section class="panel" id="p-receipt">
@@ -145,19 +146,22 @@ main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge.</p></div>
 </div></div></section>
-<footer>v1 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are labelled examples, not live prices · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v1 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for V3A 0K8 — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <script>
 var $=function(id){return document.getElementById(id)};
 function money(n){return "$"+n.toFixed(2)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function fmtDay(iso){try{return new Date(iso).toLocaleDateString("en-CA",{month:"short",day:"numeric",timeZone:"America/Toronto"})}catch(e){return (iso||"").slice(0,10)}}
+function fmtDateTime(iso){try{return new Date(iso).toLocaleString("en-CA",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Toronto"})}catch(e){return iso||""}}
 var items=[
-{name:"Banana",why:"Last bought Dec 24 · 15 receipts · usually every 3–4 days",qty:1,unit:"~1 kg",usual:1.72,usualLabel:"$1.72/kg",deal:{store:"No Frills",price:1.48,label:"$1.48/kg"}},
-{name:"0% Plain yogurt (No Name, 750 g)",why:"Last bought Dec 21 · 8 receipts · $3.47–$3.69",qty:1,unit:"tub",usual:3.69,usualLabel:"$3.69"},
-{name:"Nature Valley Protein Almond bars",why:"Last bought Dec 12 · 8 receipts · usually 2–3 at a time",qty:2,unit:"packs",usual:3.00,usualLabel:"$3.00 ea",deal:{store:"Save-On-Foods",price:2.50,label:"$2.50 ea"}},
-{name:"Casa Di Mama 3-Meat Pizza",why:"Last bought Dec 21 · 4 receipts · always $3.47",qty:1,unit:"pizza",usual:3.47,usualLabel:"$3.47",deal:{store:"Superstore",price:2.97,label:"$2.97"}},
-{name:"Ground chicken",why:"Last bought Dec 9 · 4 receipts · always $4.00",qty:2,unit:"packs",usual:4.00,usualLabel:"$4.00 ea"},
-{name:"McCain Shoestring Fries 800 g",why:"Last bought Dec 24 · 4 receipts · $2.00–$2.25",qty:1,unit:"bag",usual:2.25,usualLabel:"$2.25"},
+{key:"banana",name:"Banana",why:"Last bought Dec 24 · 15 receipts · usually every 3–4 days",qty:1,unit:"~1 kg",usual:1.72,usualLabel:"$1.72/kg"},
+{key:"yogurt",name:"0% Plain yogurt (No Name, 750 g)",why:"Last bought Dec 21 · 8 receipts · $3.47–$3.69",qty:1,unit:"tub",usual:3.69,usualLabel:"$3.69"},
+{key:"nv",name:"Nature Valley Protein Almond bars",why:"Last bought Dec 12 · 8 receipts · usually 2–3 at a time",qty:2,unit:"packs",usual:3.00,usualLabel:"$3.00 ea"},
+{key:"casa",name:"Casa Di Mama 3-Meat Pizza",why:"Last bought Dec 21 · 4 receipts · always $3.47",qty:1,unit:"pizza",usual:3.47,usualLabel:"$3.47"},
+{key:"chicken",name:"Ground chicken",why:"Last bought Dec 9 · 4 receipts · always $4.00",qty:2,unit:"packs",usual:4.00,usualLabel:"$4.00 ea"},
+{key:"mccain",name:"McCain Shoestring Fries 800 g",why:"Last bought Dec 24 · 4 receipts · $2.00–$2.25",qty:1,unit:"bag",usual:2.25,usualLabel:"$2.25"},
 {name:"Grape tomatoes",why:"Last bought Dec 21 · 4 receipts · usually $6.99",qty:1,unit:"pack",usual:6.99,usualLabel:"$6.99"},
 {name:"Tina’s Red Hot Beef Burrito",why:"Last bought Dec 6 · 4 receipts · 19 bought so far",qty:4,unit:"burritos",usual:1.05,usualLabel:"~$1.05 ea mean"},
 {name:"No Name Eggs, white large",why:"Last bought Dec 24 · 2 receipts · $10.35 both times",qty:1,unit:"carton",usual:10.35,usualLabel:"$10.35"}];
@@ -171,15 +175,17 @@ function renderList(){
    +'<button class="tick" aria-label="Tick off '+esc(it.name)+'" onclick="toggle('+i+')">'+(it.done?"✓":"")+'</button>'
    +'<div><span class="name">'+esc(it.name)+'</span> '+(it.deal?'<span class="badge">🔥 HOT MUST-BUY</span>':"")
    +'<div class="why">'+it.why+'</div>'
-   +(it.deal?'<div class="why" style="color:var(--hot);font-weight:700">Example flyer: '+it.deal.label+' at '+it.deal.store+' — '+pct+'% below your usual '+it.usualLabel+'</div>':"")
+   +(it.deal?'<div class="why" style="color:var(--hot);font-weight:700">Live flyer: '+it.deal.label+' at '+it.deal.store+' — '+pct+'% below your usual '+it.usualLabel+'</div>':"")
    +'<button class="rm" onclick="removeItem('+i+')">remove</button></div>'
    +'<div class="price">'+money(it.qty*(it.deal?it.deal.price:it.usual))+'<small>'+it.usualLabel+' usual</small>'
    +'<div class="qty"><button aria-label="Less" onclick="qty('+i+',-1)">−</button><b>'+it.qty+'</b><button aria-label="More" onclick="qty('+i+',1)">+</button></div>'
    +'<small>'+it.unit+'</small></div></div>';});
  $("list").innerHTML=h||'<p class="small">List is empty — add something below.</p>';
  $("kCount").textContent=left+" items";$("kHot").textContent=hot+" hot";$("kEst").textContent=money(est);
- $("hotBox").innerHTML=items.filter(function(i){return i.deal}).map(function(i){
-  return '<p style="margin:8px 0"><b>'+i.name+'</b><br><span class="small" style="color:inherit">'+i.deal.label+' at '+i.deal.store+' vs your usual '+i.usualLabel+'</span></p>'}).join("");}
+ var hb=items.filter(function(i){return i.deal});
+ $("hotBox").innerHTML=hb.length?hb.map(function(i){
+  return '<p style="margin:8px 0"><b>'+esc(i.name)+'</b><br><span class="small" style="color:inherit">'+esc(i.deal.label)+' at '+esc(i.deal.store)+' vs your usual '+esc(i.usualLabel)+'</span></p>'}).join("")
+  :'<p class="small" style="color:inherit">No hot must-buys this week — nothing on your list is below its usual price in this week’s live flyers.</p>';}
 function toggle(i){items[i].done=!items[i].done;renderList()}
 function qty(i,d){items[i].qty=Math.max(1,items[i].qty+d);renderList()}
 function removeItem(i){items.splice(i,1);renderList()}
@@ -189,40 +195,213 @@ $("addBtn").onclick=function(){var v=$("addName").value.trim();if(!v)return;
  var b=document.createElement("button");b.className="chip";b.textContent="+ "+q;
  b.onclick=function(){items.push({name:q.replace(/ \$.*$/,""),why:"Added by you from your usuals",qty:1,unit:"",usual:parseFloat(q.split("$")[1])||0,usualLabel:"$"+q.split("$")[1]});renderList()};
  $("quick").appendChild(b)});
+
+/* ---- Phase 2: LIVE Flipp deals (no example data anywhere) ----
+   Flipp has no public shopper API; its official FlyerKit is retailer-only.
+   This uses the same public flyer pages Flipp shows any visitor (the
+   backend behind flipp.com), no account, no key, no paid service.
+   Bases: cdn-gateflipp.flippback.com (primary), backflipp.wishabi.com
+   (fallback). Requests are spaced ~650 ms apart, 10 s timeout, retries
+   on 429/5xx. Results are cached on-device with their flyer week. */
+var POSTAL="V3A0K8";
+var FLIPP_BASES=["https://cdn-gateflipp.flippback.com/bf/flipp","https://backflipp.wishabi.com/flipp"];
+var FLIPP_UA="mcp-flyer/1.0 (personal use, links back to flipp.com)";
+var STORE_PRIO={"No Frills":1,"Real Canadian Superstore":2,"Walmart":3,"Save-On-Foods":4,"FreshCo":5,"Safeway":6};
+var STORE_SHORT={"Real Canadian Superstore":"Superstore"};
 var storeOrder=["All stores","No Frills","Superstore","Walmart","Save-On-Foods","FreshCo","Safeway"];
-var deals=[
-{name:"Lean ground beef (pack)",store:"No Frills",flyer:8.88,usual:10.88,note:"Bought 2 @ $10.88 on Dec 27 — probably stocked, flagged anyway. Stock-up price.",onList:false},
-{name:"Broccoli crowns",store:"No Frills",flyer:4.99,usual:6.59,unit:"/kg",note:"Bought Dec 27 at $6.59/kg — flagged anyway.",onList:false},
-{name:"Banana",store:"No Frills",flyer:1.48,usual:1.72,unit:"/kg",note:"On your Phase 1 list too → hot must-buy.",onList:true},
-{name:"Ground chicken",store:"No Frills",flyer:3.50,usual:4.00,note:"Always $4.00 across 4 receipts.",onList:true},
-{name:"Tina’s Red Hot Beef Burrito",store:"No Frills",flyer:0.88,usual:1.05,note:"Mean $1.05 across 19 burritos.",onList:true},
-{name:"Casa Di Mama 3-Meat Pizza",store:"Superstore",flyer:2.97,usual:3.47,note:"On your Phase 1 list too → hot must-buy.",onList:true},
-{name:"No Name Eggs, white large",store:"Superstore",flyer:8.88,usual:10.35,note:"$10.35 on both receipts (Dec 6 & 24).",onList:true},
-{name:"English cucumber 3-pack",store:"Superstore",flyer:3.97,usual:4.99,note:"Bought Dec 27 at $4.99 — flagged anyway.",onList:false},
-{name:"McCain Shoestring Fries 800 g",store:"Walmart",flyer:1.75,usual:2.25,note:"Your No Frills usual is $2.25 ($2.00 once at Superstore).",onList:true},
-{name:"Nature Valley Protein Almond",store:"Save-On-Foods",flyer:2.50,usual:3.00,note:"On your Phase 1 list too → hot must-buy.",onList:true},
-{name:"Grape tomatoes",store:"FreshCo",flyer:4.99,usual:6.99,note:"$6.99 on 3 of 4 receipts.",onList:true},
-{name:"Lavazza Crema e Gusto 250 g",store:"Safeway",flyer:5.99,usual:6.49,note:"Occasional buy — 1 receipt (Dec 15, $6.49). Still watched.",onList:false}];
+function shortStore(m){return STORE_SHORT[m]||m}
+function inPriority(it){return STORE_PRIO.hasOwnProperty(it.merchant_name)}
+/* Historical means from the repeat-buy list. kind decides the comparison:
+   perkg = flyer price must be reduced to $/kg; pack3 = price per 3-pack;
+   perPizza = price per pizza; pack311 / pack800 = price for that exact
+   pack, checked against the flyer item's own size (detail call);
+   packUnknown = your usual pack size isn't on the receipt, so a
+   like-for-like comparison is impossible — never flagged. */
+var SEARCHES=[
+{key:"banana",label:"Banana",query:"banana",kind:"perkg",usual:1.72,usualLabel:"$1.72/kg",
+ match:function(n){return n.indexOf("banana")>=0&&n.indexOf("plantain")<0}},
+{key:"broccoli",label:"Broccoli crowns",query:"broccoli",kind:"perkg",usual:6.59,usualLabel:"$6.59/kg",
+ match:function(n){return n.indexOf("broccoli crowns")>=0}},
+{key:"carrot",label:"Carrot",query:"carrot",kind:"perkg",usual:4.66,usualLabel:"$4.66/kg (loose mean)",
+ match:function(n){return n.indexOf("carrot")>=0}},
+{key:"cucumber",label:"English cucumber, 3-pack",query:"cucumber",kind:"pack3",usual:4.27,usualLabel:"$4.27 per 3-pack",
+ match:function(n){return n.indexOf("cucumber")>=0&&/(3['’]s|pkg of 3|3 pk|3-pack|3 pack)/.test(n)}},
+{key:"beef",label:"Lean ground beef",query:"ground beef",kind:"packUnknown",usual:10.88,usualLabel:"$10.88 per pack",
+ match:function(n){return n.indexOf("ground beef")>=0&&n.indexOf("chuck")<0}},
+{key:"chicken",label:"Ground chicken",query:"ground chicken",kind:"packUnknown",usual:4.00,usualLabel:"$4.00 per pack",
+ match:function(n){return n.indexOf("ground chicken")>=0}},
+{key:"eggs",label:"No Name Eggs, white large",query:"eggs",kind:"packUnknown",usual:10.35,usualLabel:"$10.35 per carton",
+ match:function(n){return n.indexOf("egg")>=0}},
+{key:"vector",label:"Vector granola, 311 g",query:"Vector",kind:"pack311",usual:3.29,usualLabel:"$3.29 net (after $3.00 coupon; shelf $6.29)",
+ match:function(n){return n.indexOf("vector")>=0}},
+{key:"casa",label:"Casa Di Mama pizza",query:"Casa Di Mama",kind:"perPizza",usual:3.47,usualLabel:"$3.47 per pizza",
+ match:function(n){return n.indexOf("casa di mama")>=0}},
+{key:"mccain",label:"McCain Shoestring Fries 800 g",query:"McCain fries",kind:"pack800",usual:2.25,usualLabel:"$2.25 per 800 g bag",
+ match:function(n){return n.indexOf("mccain")>=0}},
+{key:"nv",label:"Nature Valley Protein Almond",query:"Nature Valley Protein",kind:"packUnknown",usual:3.00,usualLabel:"$3.00 per pack",
+ match:function(n){return n.indexOf("nature valley")>=0}},
+{key:"yogurt",label:"0% plain yogurt",query:"plain yogurt",kind:"packUnknown",usual:3.69,usualLabel:"$3.69 per tub",
+ match:function(n){return n.indexOf("yogurt")>=0&&n.indexOf("plain")>=0}}];
+var liveDeals=[],liveChecked=[],liveMeta=null,fetchingDeals=false;
+function flippUrl(base,path,params){return base+path+"?"+Object.keys(params).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(params[k])}).join("&")}
+async function flippGet(path,params,attempt){
+ attempt=attempt||0;
+ for(var b=0;b<FLIPP_BASES.length;b++){
+  try{
+   var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort()},10000);
+   var r=await fetch(flippUrl(FLIPP_BASES[b],path,params),{headers:{Accept:"application/json","User-Agent":FLIPP_UA},signal:ctrl.signal});
+   clearTimeout(to);
+   if(r.status===429||r.status>=500)throw new Error("HTTP "+r.status);
+   if(!r.ok)throw new Error("HTTP "+r.status);
+   return await r.json();
+  }catch(e){if(b===FLIPP_BASES.length-1){if(attempt<2){await sleep(1000*(attempt+1));return flippGet(path,params,attempt+1)}throw e}}
+ }
+}
+function toKg(v,u){u=(u||"").toLowerCase();if(u==="kg")return v;if(u==="lb")return v*0.453592;return v/1000}
+function nameWeightKg(name){
+ var m=name.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(g|kg|lb)/i);
+ if(m)return toKg(parseFloat(m[1])*parseFloat(m[2]),m[3]);
+ m=name.match(/(\d+(?:\.\d+)?)\s*(lb|kg|g)\b/i);
+ if(m)return toKg(parseFloat(m[1]),m[2]);
+ return null}
+function compareDeal(cand,flyer,usual){
+ if(flyer<usual-0.004){cand.pct=Math.round((1-flyer/usual)*100);cand.saving=usual-flyer;return{status:"deal",deal:cand}}
+ if(Math.abs(flyer-usual)<=0.004)return{status:"equal",cand:cand,reason:"Exactly your usual price — not a saving."};
+ return{status:"above",cand:cand,reason:"Above your usual price."}}
+function evaluate(cfg,it){
+ var name=String(it.name||"").toLowerCase();
+ if(!cfg.match(name))return null;
+ var price=parseFloat(it.current_price);
+ var cand={key:cfg.key,label:cfg.label,store:it.merchant_name,storeShort:shortStore(it.merchant_name),id:it.id,
+  grouped:/\bor\b/.test(name),validFrom:it.valid_from,validTo:it.valid_to,flyerId:it.flyer_id,
+  usual:cfg.usual,usualLabel:cfg.usualLabel,rawPrice:price};
+ if(!isFinite(price))return{status:"noprice",cand:cand,reason:"Listed in the flyer with no price — can't compare."};
+ var post=((it.post_price_text||"")+" "+(it.pre_price_text||"")).trim();
+ if(cfg.kind==="perkg"){
+  var perkg=null,how="";
+  var m=post.match(/\$([\d.]+)\s*\/\s*kg/i);
+  if(m){perkg=parseFloat(m[1]);how="$"+perkg.toFixed(2)+"/kg as printed"}
+  else if(/lb/i.test(post)){perkg=price*2.20462;how=money(price)+"/lb = "+money(perkg)+"/kg"}
+  else{var w=nameWeightKg(name);if(w){perkg=price/w;how=money(price)+" for "+Math.round(w*1000)+" g = "+money(perkg)+"/kg"}}
+  if(perkg==null)return{status:"incomparable",cand:cand,reason:"No weight or $/kg in the flyer listing, so no per-kg comparison is possible."};
+  cand.flyer=perkg;cand.flyerLabel=money(perkg)+"/kg";cand.how=how;
+  return compareDeal(cand,perkg,cfg.usual)}
+ if(cfg.kind==="pack3"||cfg.kind==="perPizza"){
+  cand.flyer=price;cand.flyerLabel=money(price)+(cfg.kind==="pack3"?" per 3-pack":" per pizza");
+  return compareDeal(cand,price,cfg.usual)}
+ cand.needsDetail=true;cand.detailKind=cfg.kind;cand.flyerLabel=money(price);
+ return{status:"detail",cand:cand,cfg:cfg}}
+function detailSize(desc){
+ if(!desc)return null;
+ var m=String(desc).match(/(\d+)\s*(g|kg|lb|pk|ct)\b/i);
+ if(!m)return null;
+ return{value:parseFloat(m[1]),unit:m[2].toLowerCase(),text:m[0]}}
+function evaluateDetail(res){
+ var cand=res.cand,cfg=res.cfg,size=res.size;
+ if(cfg.kind==="pack311"){
+  if(!size||size.unit!=="g"||size.value!==311)return{status:"incomparable",cand:cand,reason:"Flyer pack is "+(size?size.text:"an unstated size")+" — your usual is the 311 g box, so no like-for-like comparison."};
+  cand.flyer=cand.rawPrice;cand.flyerLabel=money(cand.rawPrice)+" (311 g)";
+  return compareDeal(cand,cand.rawPrice,cfg.usual)}
+ if(cfg.kind==="pack800"){
+  if(!size||size.unit!=="g"||size.value!==800)return{status:"incomparable",cand:cand,reason:"Flyer pack is "+(size?size.text:"an unstated size")+" — your usual is the 800 g bag, so no like-for-like comparison."};
+  cand.flyer=cand.rawPrice;cand.flyerLabel=money(cand.rawPrice)+" (800 g)";
+  return compareDeal(cand,cand.rawPrice,cfg.usual)}
+ /* packUnknown: your usual pack size isn't on the receipt, so even a
+    known flyer size can't be compared like-for-like. Never flagged. */
+ return{status:"incomparable",cand:cand,reason:"Flyer pack is "+(size?size.text:"an unstated size")+" — your usual pack size isn't on the receipt, so no like-for-like comparison is possible."}}
+function weekFromFlyers(fly){
+ try{
+  var list=(fly.flyers||[]).filter(function(f){return STORE_PRIO.hasOwnProperty(f.merchant)&&/flyer/i.test(f.name||"")&&(f.categories||[]).indexOf("Groceries")>=0});
+  if(!list.length)return null;
+  var from=Math.min.apply(null,list.map(function(f){return new Date(f.valid_from).getTime()}));
+  var to=Math.max.apply(null,list.map(function(f){return new Date(f.valid_to).getTime()}));
+  return{label:fmtDay(new Date(from).toISOString())+" – "+fmtDay(new Date(to).toISOString()),end:new Date(to).toISOString()};
+ }catch(e){return null}}
+function setStatus(t){var el=$("dealStatus");if(el)el.innerHTML=t}
+function saveDealCache(){
+ try{localStorage.setItem("groceryDealsV1",JSON.stringify({fetchedAt:liveMeta.fetchedAt,weekLabel:liveMeta.weekLabel,weekEnd:liveMeta.weekEnd,deals:liveDeals,checked:liveChecked}))}catch(e){}}
+function loadDealCache(){
+ try{var c=JSON.parse(localStorage.getItem("groceryDealsV1")||"null");
+  if(c&&c.deals){liveDeals=c.deals;liveChecked=c.checked||[];liveMeta={fetchedAt:c.fetchedAt,weekLabel:c.weekLabel,weekEnd:c.weekEnd};return true}}catch(e){}
+ return false}
+async function refreshDeals(){
+ if(fetchingDeals)return;fetchingDeals=true;
+ var hadCache=liveDeals.length>0||liveChecked.length>0;
+ try{
+  setStatus("Fetching live flyers from Flipp…");
+  var fly=await flippGet("/flyers",{locale:"en",postal_code:POSTAL});
+  var week=weekFromFlyers(fly)||{label:"this week",end:null};
+  var deals=[],checked=[],detailJobs=[];
+  for(var i=0;i<SEARCHES.length;i++){
+   var cfg=SEARCHES[i];
+   setStatus("Fetching live flyers from Flipp… "+(i+1)+"/"+SEARCHES.length+" · "+esc(cfg.label));
+   var d=await flippGet("/items/search",{limit:"200",locale:"en",postal_code:POSTAL,q:cfg.query});
+   var cands=(d.items||[]).filter(inPriority).map(function(it){return evaluate(cfg,it)}).filter(Boolean);
+   if(!cands.length){checked.push({label:cfg.label,note:"No deal in the six stores this week."});}
+   cands.forEach(function(r){
+    if(r.status==="deal")deals.push(r.deal);
+    else if(r.status==="detail"){if(detailJobs.filter(function(j){return j.cfg.key===cfg.key}).length<1)detailJobs.push(r)}
+    else checked.push({label:r.cand.label,store:r.cand.storeShort,flyer:r.cand.flyerLabel||(isFinite(r.cand.rawPrice)?money(r.cand.rawPrice):"—"),note:r.reason});
+   });
+   if(i<SEARCHES.length-1)await sleep(650);
+  }
+  for(var j=0;j<detailJobs.length;j++){
+   var job=detailJobs[j];
+   setStatus("Checking pack sizes… "+(j+1)+"/"+detailJobs.length);
+   try{
+    var det=await flippGet("/items/"+job.cand.id,{locale:"en"});
+    var it=det.item||det;
+    var r2=evaluateDetail({cand:job.cand,cfg:job.cfg,size:detailSize(it.description)});
+    if(r2.status==="deal")deals.push(r2.deal);
+    else checked.push({label:r2.cand.label,store:r2.cand.storeShort,flyer:r2.cand.flyerLabel,note:r2.reason});
+   }catch(e){checked.push({label:job.cand.label,store:job.cand.storeShort,flyer:job.cand.flyerLabel,note:"Couldn't read the flyer pack size, so no like-for-like comparison — not flagged."})}
+   await sleep(650);
+  }
+  var seen={};checked=checked.filter(function(c){var k=c.label+"|"+(c.store||"")+"|"+(c.flyer||"")+"|"+c.note;if(seen[k])return false;seen[k]=1;return true});
+  deals.sort(function(a,b){return STORE_PRIO[a.store]-STORE_PRIO[b.store]});
+  liveDeals=deals;liveChecked=checked;
+  liveMeta={fetchedAt:new Date().toISOString(),weekLabel:week.label,weekEnd:week.end};
+  saveDealCache();fetchingDeals=false;renderDeals();applyDealsToList();
+ }catch(e){
+  if(hadCache){setStatus("⚠️ Couldn’t refresh Flipp right now — showing the last good fetch from "+fmtDateTime(liveMeta.fetchedAt)+". Tap Refresh to try again.");renderDeals()}
+  else{setStatus("⚠️ Couldn’t reach Flipp right now — no live deals to show. Check your connection and tap Refresh to try again.");$("dealGrid").innerHTML="";$("checkedBox").innerHTML="<p class='small'>No live data yet — nothing invented here.</p>";$("dealCount").textContent=""}
+ }finally{fetchingDeals=false}}
+function applyDealsToList(){
+ items.forEach(function(it){it.deal=null});
+ liveDeals.forEach(function(d){
+  var it=null;for(var i=0;i<items.length;i++){if(items[i].key===d.key){it=items[i];break}}
+  if(it){var unitPrice=(d.key==="banana")?d.flyer:it.usual;
+   it.deal={store:d.storeShort,price:d.flyer,unitPrice:unitPrice,label:d.flyerLabel}}});
+ renderList()}
 var activeStore="All stores";
 storeOrder.forEach(function(s,idx){var b=document.createElement("button");b.className="chip"+(s===activeStore?" on":"");
  b.textContent=(idx>0?idx+" · ":"")+s;
  b.onclick=function(){activeStore=s;document.querySelectorAll("#stores .chip").forEach(function(c){c.classList.remove("on")});b.classList.add("on");renderDeals()};
  $("stores").appendChild(b)});
 function renderDeals(){
- var rows=deals.filter(function(d){return activeStore==="All stores"||d.store===activeStore}).slice();
- if($("sort").value==="save")rows.sort(function(a,b){return (1-b.flyer/b.usual)-(1-a.flyer/a.usual)});
- else rows.sort(function(a,b){return storeOrder.indexOf(a.store)-storeOrder.indexOf(b.store)});
- $("dealCount").textContent=rows.length+" example deals · flyer week Dec 25–31 (example) · via Flipp";
+ var rows=liveDeals.filter(function(d){return activeStore==="All stores"||d.storeShort===activeStore}).slice();
+ if($("sort").value==="save")rows.sort(function(a,b){return b.pct-a.pct});
+ else rows.sort(function(a,b){return STORE_PRIO[a.store]-STORE_PRIO[b.store]});
+ var stale=liveMeta&&liveMeta.weekEnd&&new Date(liveMeta.weekEnd).getTime()<Date.now();
+ var meta=liveMeta?("Live from Flipp · fetched "+fmtDateTime(liveMeta.fetchedAt)+" · flyer week "+liveMeta.weekLabel+(stale?" · ⚠️ these flyers have expired — refresh for the new week":"")):"";
+ $("dealMeta").textContent=meta;
+ if(liveMeta&&!fetchingDeals)setStatus(stale?"⚠️ <b>These flyers have expired</b> — "+esc(meta)+". Tap Refresh for the new week.":"<b>Live deals</b> — "+esc(meta)+". Only items below your historical mean are flagged; everything else is under “Checked, but not a deal”.");
+ $("dealCount").textContent=rows.length?rows.length+" live deal"+(rows.length>1?"s":"")+" · flyer week "+(liveMeta?liveMeta.weekLabel:""):"";
  $("dealGrid").innerHTML=rows.map(function(d){
-  var pct=Math.round((1-d.flyer/d.usual)*100),u=d.unit||"";
-  return '<div class="deal"><div><span class="badge y">'+d.store.toUpperCase()+'</span> <span class="badge grey">EXAMPLE</span>'+(d.onList?' <span class="badge">🔥 ON YOUR LIST</span>':' <span class="badge g">STOCK-UP</span>')+'</div>'
-  +'<h3>'+d.name+'</h3><div><span class="save">'+money(d.flyer)+u+'</span> <span class="was">'+money(d.usual)+u+'</span></div>'
-  +'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="small"><b style="color:var(--grn)">'+pct+'% below</b> your historical mean of '+money(d.usual)+u+'</div>'
-  +'<p class="small" style="margin:0">'+d.note+'</p>'
-  +'<button class="btn alt" onclick="addDeal(this,\''+d.name.replace(/’/g,"")+'\','+d.flyer+')">Add to next-run list</button></div>'}).join("")
-  ||'<p class="small">No example deals at this store this week.</p>';}
+  var u=d.usualLabel||money(d.usual);
+  return '<div class="deal"><div><span class="badge y">'+esc(d.storeShort.toUpperCase())+'</span>'+(items.some(function(i){return i.key===d.key})?' <span class="badge">🔥 ON YOUR LIST</span>':' <span class="badge g">STOCK-UP</span>')+'</div>'
+  +'<h3>'+esc(d.label)+'</h3><div><span class="save">'+esc(d.flyerLabel)+'</span> <span class="was">'+esc(u)+'</span></div>'
+  +'<div class="bar"><i style="width:'+Math.min(100,d.pct)+'%"></i></div><div class="small"><b style="color:var(--grn)">'+d.pct+'% below</b> your historical mean of '+esc(u)+' — you save '+money(d.saving)+'</div>'
+  +(d.grouped?'<p class="small" style="margin:0">Grouped offer — this price also applies to the other items named in the flyer.</p>':"")
+  +'<p class="small" style="margin:0">Valid '+fmtDay(d.validFrom)+' – '+fmtDay(d.validTo)+' · <a href="https://flipp.com/en-ca/item/'+d.id+'?postal_code='+POSTAL+'" target="_blank" rel="noopener">View on Flipp ↗</a></p>'
+  +'<button class="btn alt" onclick="addDeal(this,\''+esc(d.label).replace(/'/g,"")+'\','+d.flyer+')">Add to next-run list</button></div>'}).join("")
+  ||'<p class="small">No live deals below your usual prices at this store this week — nothing invented here. Try “All stores”.</p>';
+ $("checkedBox").innerHTML=liveChecked.length?liveChecked.map(function(c){
+  return '<p style="margin:10px 0"><b>'+esc(c.label)+'</b>'+(c.store?' — '+esc(c.store):"")+(c.flyer?' · flyer '+esc(c.flyer):"")+'<br><span class="small">'+esc(c.note)+'</span></p>'}).join("")
+  :'<p class="small">Nothing checked yet.</p>';}
 $("sort").onchange=renderDeals;
-function addDeal(btn,name,price){items.push({name:name,why:"Added from Deals (example flyer price)",qty:1,unit:"",usual:price,usualLabel:money(price)});
+$("refreshDeals").onclick=function(){refreshDeals()};
+function addDeal(btn,name,price){items.push({name:name,why:"Added from Deals (live flyer price)",qty:1,unit:"",usual:price,usualLabel:money(price)});
  renderList();btn.textContent="✓ Added — see Next run";btn.disabled=true}
 var rec=[
 ["GOLDFISH CH TRIO",1,"member pricing −$0.50",2.00],["POST CRANBERRY A",1,"",3.00],
@@ -260,6 +439,7 @@ try{var _saved=JSON.parse(localStorage.getItem("groceryListV1")||"null");if(_sav
 var _saveList=function(){try{localStorage.setItem("groceryListV1",JSON.stringify(items))}catch(e){}};
 var _origRender=renderList; renderList=function(){_origRender();_saveList()};
 renderList();renderDeals();renderRec();
-
-
+if(loadDealCache()){renderDeals();applyDealsToList()}
+refreshDeals();
+window.__dealsTest={refresh:refreshDeals,state:function(){return{deals:liveDeals,checked:liveChecked,meta:liveMeta,fetching:fetchingDeals}}};
 </script></body></html>
