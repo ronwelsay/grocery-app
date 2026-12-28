@@ -79,7 +79,7 @@ td input[type=number]{width:64px;text-align:right}
 .zoomView{flex:1;overflow:hidden;touch-action:none;position:relative}
 .zoomView img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;will-change:transform}</style></head><body>
 <div class="topblank" aria-hidden="true"></div>
-<div class="mock"><b>v4 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only in v3; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v5 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -139,19 +139,19 @@ td input[type=number]{width:64px;text-align:right}
 <label class="btn" style="display:inline-block;padding:10px 16px;border-radius:11px">📷 Take a photo<input type="file" accept="image/*" capture="environment" id="cameraFile" hidden></label>
 <label class="btn alt" style="display:inline-block;padding:10px 16px;border-radius:11px">🖼 Choose from photos<input type="file" accept="image/*" id="file" hidden></label>
 </div>
-<p class="ocr" id="ocrStatus">Showing your real Dec 27 No Frills receipt as the example — tap one of the buttons above to add a new one.</p>
+<p class="ocr" id="ocrStatus">No receipt loaded yet — take a photo or pick one from your photos. The receipt is read on this phone — nothing is uploaded anywhere.</p>
 <button class="btn alt" id="skipOcrBtn" style="display:none;margin-top:10px">✎ Skip OCR — type the items in myself</button>
 <img class="recimg" id="recImg" alt="Receipt photo" onclick="openZoom()"><p class="small" id="zoomHint" style="display:none">🔍 Tap the photo to zoom in and examine it closely.</p></div>
 <div class="card" style="margin-top:14px"><h3>Total check</h3>
 <p>Transcribed total: <span class="total" id="recTotal">—</span></p>
-<p class="small">Receipt date <input type="date" class="dateinput" id="recDateInput" value="2026-12-27" onchange="setRecDate(this.value)" aria-label="Receipt date"> · store <input type="text" class="storeinput" id="recStoreInput" value="No Frills Michael’s #39" onchange="setRecStore(this.value)" aria-label="Receipt store"></p>
+<p class="small">Receipt date <input type="date" class="dateinput" id="recDateInput" value="" onchange="setRecDate(this.value)" aria-label="Receipt date"> · store <input type="text" class="storeinput" id="recStoreInput" value="" placeholder="Store (from receipt)" onchange="setRecStore(this.value)" aria-label="Receipt store"></p>
 <p class="small" id="alertLine"></p>
 <p class="small" id="match"></p>
 <button class="btn" id="saveRec">Save corrected receipt</button> <span class="small" id="saveMsg"></span>
 <p class="small">v1: saving here stores the receipt on this phone only. Desktop sync is not wired yet.</p></div>
 </div>
 <div class="card"><h3>Transcription — check &amp; correct</h3>
-<p class="small" id="recMeta">No Frills Michael’s #39 · Dec 27, 2026 · 12 items. <span class="badge">LOW CONFIDENCE</span> rows are readings to verify — try fixing “10GO”.</p>
+<p class="small" id="recMeta">No receipt loaded yet.</p>
 <table><thead><tr><th>Item as read</th><th>Qty</th><th>Note</th><th style="text-align:right">Price $</th><th></th></tr></thead>
 <tbody id="recRows"></tbody></table>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="addRecRowBtn" onclick="addRecRow()">＋ Add item</button><span class="small">Delete a row with ✕ — the total updates. Added rows get the same name dropdown, qty and price.</span></div></div>
@@ -177,10 +177,10 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge. Quantities are capped at 2× your usual amount and never grow with the time since your last update — a month away from the app never turns into a giant list.</p></div>
 </div></div></section>
-<footer>v4 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v5 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <div class="zoomOverlay" id="zoomOverlay" role="dialog" aria-label="Receipt photo, zoomed">
-<div class="zoomBar"><button onclick="zoomStep(0.5)" aria-label="Zoom out">−</button><button onclick="zoomStep(2)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
+<div class="zoomBar"><button onclick="zoomStep(1/1.25)" aria-label="Zoom out">−</button><button onclick="zoomStep(1.25)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
 <div class="zoomView" id="zoomView"><img id="zoomImg" alt="Receipt photo, zoomed"></div>
 </div>
 <script>
@@ -599,13 +599,11 @@ function bindAc(){
 }
 document.addEventListener("click",function(ev){if(!ev.target.closest(".acwrap"))closeAcLists()});
 function rememberCommonItems(names){var changed=false;names.forEach(function(n){n=(n||"").trim();if(n&&COMMON_ITEMS.indexOf(n)<0){COMMON_ITEMS.push(n);changed=true}});if(changed){try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}renderCommonItems()}}
-var rec=[
-["GOLDFISH CH TRIO",1,"member pricing −$0.50",2.00],["POST CRANBERRY A",1,"",3.00],
-["10GO CRMY VANSTR",1,"read as “10GO” — likely IOGO; −$1.78 applied",1.89,1],
-["NN SINGLE CHEESE",1,"",3.50],["NN SINGLE PEPPER",1,"",3.50],["NN CALIFORNIA MIX",1,"",3.00],
-["FM ENG CUKE 3CT",1,"",4.99],["BROCC CROWNS 0.210 kg",1,"@ $6.59/kg",1.38],
-["CARROT 0.365 kg",1,"@ $4.83/kg",1.76],["LEAN GROUND BEEF",2,"2 @ $10.88",21.76],
-["DBL CHOC MUFFINS",1,"50% off −$2.25",2.25]];
+/* A fresh receipt starts EMPTY — no seeded example date, store or rows.
+   The Dec 27 receipt lives in the tracker history, not as the default
+   shown here. A new upload gets its date/store/items from OCR (or from
+   Roni), and until then there is nothing to compare a total against. */
+var rec=[];
 /* ---- Fix 3: total check against the CORRECT date ----
    Tangerine alerts are a lookup table keyed by date + store. The Dec 27
    $49.03 alert is one entry in it — never the default comparison. A
@@ -615,7 +613,9 @@ var rec=[
    against some other day's alert. */
 var TANGERINE_ALERTS=[
  {date:"2026-12-27",store:"NOFRILLS MICHAEL'S #39",amount:49.03,label:"Dec 27, 3:30 p.m."}];
-var recDate="2026-12-27", recStore="No Frills Michael's #39";
+/* NEVER default a new receipt's date to Dec 27 (or any seeded date).
+   Empty until OCR reads a date from the receipt, or Roni sets it. */
+var recDate="", recStore="";
 function normStore(x){return String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
 function storeMatches(a,b){
  var x=normStore(a),y=normStore(b);
@@ -632,6 +632,16 @@ function findAlert(date,store){
 function parseDateToISO(d){
  if(!d)return "";
  var m=String(d).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+ /* YYYY/MM/DD, e.g. "2026/11/21" (No Frills footer). */
+ m=String(d).trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+ if(m)return m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2);
+ /* YY/MM/DD — No Frills prints the date this way, e.g. "26/11/21 15:37:13"
+    is 2026-11-21, NOT 26 Nov 2021. Only treat a 2-digit first group as a
+    year when it looks like one (20–29, i.e. the 2020s). */
+ m=String(d).trim().match(/^(\d{2})\/(\d{1,2})\/(\d{1,2})\b/);
+ if(m&&+m[1]>=20&&+m[1]<=29&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31)
+  return "20"+m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2);
+ /* MM/DD/YYYY (4-digit year at the end is unambiguous — e.g. "12/27/2026"). */
  m=String(d).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
  if(m)return m[3]+"-"+("0"+m[1]).slice(-2)+"-"+("0"+m[2]).slice(-2);
  var months={jan:"01",feb:"02",mar:"03",apr:"04",may:"05",jun:"06",jul:"07",aug:"08",sep:"09",oct:"10",nov:"11",dec:"12"};
@@ -643,8 +653,11 @@ function setRecStore(v){recStore=v||"";renderRec()}
 function updateTotalCheck(t){
  var al=$("alertLine"), mt=$("match");
  if(!al||!mt)return;
+ if(!rec.length){
+  al.innerHTML="No receipt loaded yet — upload one above to check its total.";
+  mt.innerHTML="";return}
  if(!recDate){
-  al.innerHTML="Set the receipt date above to check the total — without a date there is no Tangerine alert to compare against.";
+  al.innerHTML="⚠️ <b>Receipt date not read — please set it above.</b> Without a date there is no Tangerine alert to compare against, so <b>no comparison is made</b>.";
   mt.innerHTML="";return}
  var a=findAlert(recDate,recStore);
  if(!a){
@@ -664,9 +677,11 @@ function renderRec(){
   +'<td><input type="number" step="0.01" value="'+r[3].toFixed(2)+'" onchange="rec['+i+'][3]=parseFloat(this.value)||0;renderRec()" aria-label="Price" style="text-align:right"></td>'
   +'<td><button type="button" class="delbtn" onclick="deleteRecRow('+i+')" aria-label="Delete this item">✕</button></td></tr>'}).join("");
  var t=rec.reduce(function(s,r){return s+r[3]},0);
- $("recTotal").textContent=money(t);
+ $("recTotal").textContent=rec.length?money(t):"—";
  var meta=$("recMeta");
- if(meta)meta.innerHTML=esc(recStore||"Receipt")+" · "+(recDate?esc(fmtDay(recDate)):"date not set")+" · "+rec.length+" item"+(rec.length===1?"":"s")+". <span class=\"badge\">LOW CONFIDENCE</span> rows are readings to verify.";
+ if(meta)meta.innerHTML=rec.length
+  ?esc(recStore||"Receipt")+" · "+(recDate?esc(fmtDay(recDate)):"date not set")+" · "+rec.length+" item"+(rec.length===1?"":"s")+". <span class=\"badge\">LOW CONFIDENCE</span> rows are readings to verify."
+  :"No receipt loaded yet — take a photo or pick one from your photos above.";
  syncRecMetaInputs();updateTotalCheck(t);bindAc();}
 /* Fix 2: add / delete rows in the transcription. Added rows get the
    same fields as OCR rows (name with the common-items autocomplete,
@@ -678,37 +693,72 @@ function addRecRow(){
  var inputs=document.querySelectorAll("#recRows .acinput");
  var last=inputs[inputs.length-1];if(last){last.focus();openAcList(last,true)}}
 function deleteRecRow(i){rec.splice(i,1);renderRec()}
-/* ---- Receipt OCR (Fix 3): on-device Tesseract, bundled in www/ ----
-   1) bundled Tesseract (tesseract/ + tessdata/eng.traineddata) — works
-      offline; 2) CDN fallback if the bundle fails; 3) manual entry if
-      OCR fails entirely. The photo never leaves this phone. */
+/* ---- Receipt OCR: ML Kit first (v5), Tesseract as fallback ----
+   1) native ML Kit via @capgo/capacitor-ocr (primary, on-device);
+   2) bundled Tesseract (tesseract/ + tessdata/eng.traineddata) if ML Kit
+      is unavailable; 3) CDN Tesseract; 4) manual entry. The photo never
+      leaves this phone for the on-device attempts; the CDN fallback is
+      the only network OCR, and it is only used if the on-device readers
+      fail. */
 function loadScript(src){return new Promise(function(res,rej){var done=false;var sc=document.createElement("script");sc.src=src;var to=setTimeout(function(){if(!done){done=true;rej(new Error("timed out loading "+src))}},15000);sc.onload=function(){if(!done){done=true;clearTimeout(to);res()}};sc.onerror=function(){if(!done){done=true;clearTimeout(to);rej(new Error("could not load "+src))}};document.head.appendChild(sc)})}
 function ocrStatus(t){var el=$("ocrStatus");if(el)el.innerHTML=t}
+/* Lines that are never items: headers, footers, payment, totals and
+   summary lines. ARCP lines are handled separately (discounts). */
+var REC_SKIP=/^(SUBTOTAL|TOTAL|TAX|GST|PST|CHANGE|BALANCE|POINTS|SAVINGS|DIG STAMP|MEMBER PRICING|REDEEM|COUPON|CREDIT TN|CUSTOMER COPY|TRANS\.?\s*TYPE|ACCOUNT|CARD NUMBER|CARD TYPE|DATE\/?TIME|REF\.?\s*#|AUTH\s*#|NUMBER OF ITEMS|THANK YOU|VISIT US|LIKE US|SCAN THE CODE|WIN A|CLAIM YOUR|FREE BUTTER|OR\s+1,000,000|FULL CONTEST|CODE:)/i;
 function parseReceiptText(text){
  var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
- var store="";var date="";
+ var store="",date="";
  lines.forEach(function(l){
   var m=l.match(/NO.?FRILLS|REAL CANADIAN SUPERSTORE|SUPERSTORE|WALMART|SAVE-ON-FOODS|SAFEWAY|FRESHCO/i);
   if(m&&!store)store=m[0];
-  var dm=l.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}\b/i)||l.match(/\b\d{4}-\d{2}-\d{2}\b/)||l.match(/\b\d{2}\/\d{2}\/\d{4}\b/);
-  if(dm&&!date)date=dm[0];
+  if(date)return;
+  /* Date formats on real No Frills receipts, in order (a 4-digit year
+     first, so it can't be misread): "2026/11/21", "26/11/21 15:37:13"
+     (YY/MM/DD — No Frills), "26/11/21", "Dec 27, 2026", "2026-12-27",
+     "12/27/2026". The YY/MM/DD branch lives in parseDateToISO. */
+  var dm=l.match(/\b\d{4}\/\d{1,2}\/\d{1,2}\b/)||l.match(/\b\d{2}\/\d{1,2}\/\d{1,2}\b/)||
+         l.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}\b/i)||
+         l.match(/\b\d{4}-\d{2}-\d{2}\b/)||l.match(/\b\d{1,2}\/\d{1,2}\/\d{4}\b/);
+  if(dm){var iso=parseDateToISO(dm[0]);if(iso)date=iso}
  });
  var total=null;var rows=[];
  lines.forEach(function(l){
-  if(/TOTAL/i.test(l)){var tm=l.match(/-?\$?([\d,]+\.\d{2})\s*$/);if(tm)total=parseFloat(tm[1].replace(",",""));return}
-  if(/SUBTOTAL|TAX|GST|PST|CHANGE|BALANCE|POINTS|SAVINGS|DIG STAMP|MEMBER PRICING|REDEEM|COUPON TOTAL/i.test(l))return;
+  /* ARCP = a discount line for the item above it, e.g.
+     "ARCP: 50.00% ($5.00) -2.50". It is NOT an item: subtract it from
+     the previous row and note it there. */
+  var am=l.match(/ARCP/i);
+  if(am){
+   var dm2=l.match(/(-?\$?[\d,]+\.\d{2})\s*$/);
+   if(dm2&&rows.length){
+    var disc=Math.abs(parseFloat(dm2[1].replace(/[$,]/g,"")));
+    rows[rows.length-1][3]=Math.max(0,rows[rows.length-1][3]-disc);
+    rows[rows.length-1][2]=((rows[rows.length-1][2]?rows[rows.length-1][2]+" · ":"")+"50% off −$"+disc.toFixed(2)).trim();
+   }
+   return}
+  /* TOTAL is the total; SUBTOTAL is not — "SUBTOTAL 8.00" must never
+     be read as the total (they differ once tax applies). */
+  if(/^\s*TOTAL\b/i.test(l)){var tm=l.match(/-?\$?([\d,]+\.\d{2})\s*$/);if(tm)total=parseFloat(tm[1].replace(",",""));return}
+  if(REC_SKIP.test(l))return;
   var m=l.match(/^(.*?)\s+(-?\$?[\d,]+\.\d{2})\s*$/);
   if(!m)return;
-  var name=m[1].replace(/^\d+\s*x\s*/i,"").trim();
+  var raw=m[1].trim();
   var price=parseFloat(m[2].replace(/[$,]/g,""));
-  if(name.length<2||!isFinite(price))return;
-  if(/^\d+$/.test(name.replace(/[^0-9]/g,""))&&name.length<4)return;
-  var qm=l.match(/(\d+)\s*@\s*\$?([\d.]+)/);
-  var qty=qm?parseInt(qm[1],10):1;
+  if(!isFinite(price))return;
+  /* Leading quantity in brackets, e.g. "(2)06148301225 …" — that is the
+     count of the item that follows. */
+  var qty=1, qm=raw.match(/^\(\s*(\d+)\s*\)/);
+  if(qm){qty=parseInt(qm[1],10);raw=raw.replace(/^\(\s*\d+\s*\)\s*/,"")}
+  /* Leading UPC (8+ digits) — a product code, not part of the name. */
+  raw=raw.replace(/^\d{8,}\s*/,"");
+  /* "2 @ $5.50" inside the line is the quantity × unit price. */
+  var qm2=raw.match(/(\d+)\s*@\s*\$?([\d.]+)/);
+  if(qm2){qty=parseInt(qm2[1],10);raw=raw.replace(/(\d+)\s*@\s*\$?[\d.]+/,"").trim()}
+  var name=raw;
   /* Tidy the name: drop the weight and "@ $x/kg" that OCR puts in it —
      the price column already holds the line total, and qty holds the count. */
   name=name.replace(/\s*\d+(?:\.\d+)?\s*(?:kg|g|lb)\b/gi,"").replace(/\s*@\s*\$?[\d.]+(?:\/(?:kg|lb))?/gi,"").trim();
-  if(qm)name=name.replace(new RegExp("\\s*"+qty+"\\s*$"),"").trim();
+  if(name.length<2)return;
+  if(/^\d+$/.test(name.replace(/[^0-9]/g,""))&&name.length<4)return;
   var low=/[^A-Za-z0-9 \-\.,@%()\/']/.test(name)||name.split(" ").some(function(w){return w.length>14});
   rows.push([name.toUpperCase(),qty,"",price,low?1:0]);
  });
@@ -778,25 +828,51 @@ function manualReceiptRows(msg){
  recDate="";recStore="";
  rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0],["",1,"",0,0]];renderRec();
 }
-/* ---- Fix 1: zoom the uploaded receipt photo ----
-   The FULL-resolution photo is kept for viewing (currentReceiptDataUrl);
-   OCR works on a downscaled copy only. Tapping the photo opens a
-   fullscreen viewer: pinch-to-zoom, +/- buttons, drag to pan when
-   zoomed, double-tap to toggle 1x / 2.5x. Long receipts stay readable
-   because the viewer shows the original, not the OCR copy. */
-var currentReceiptDataUrl=null, zoomScale=1, zoomX=0, zoomY=0, zoomPointers={};
+/* ---- Fix 3 (v5): zoom that can't get stuck ----
+   v4 bug: the image opened at its natural size (a 3000 px photo in a
+   ~400 px view), so at "1x" the user already saw only a corner, and
+   panning was unclamped — the receipt could be dragged into a dead area
+   and never come back. Now the viewer starts FIT-TO-WIDTH (the whole
+   receipt visible), zoom is a multiplier on that fit (1x = fit, max 3x),
+   +/- steps are 25% (not 2x), pinch is smooth and capped, and panning
+   is clamped so the image can never be dragged out of reach. The zoomed
+   image is the full-resolution original, not the OCR copy. */
+var currentReceiptDataUrl=null, zoomBase=1, zoomMult=1, zoomX=0, zoomY=0, zoomPointers={};
+function zoomViewSize(){var v=$("zoomView");return v?{w:v.clientWidth||1,h:v.clientHeight||1}:{w:1,h:1}}
+function zoomClampPan(){
+ var img=$("zoomImg");if(!img||!img.naturalWidth)return;
+ var vs=zoomViewSize(), eff=zoomBase*zoomMult;
+ var maxX=Math.max(0,(img.naturalWidth*eff-vs.w)/2);
+ var maxY=Math.max(0,(img.naturalHeight*eff-vs.h)/2);
+ zoomX=Math.max(-maxX,Math.min(maxX,zoomX));
+ zoomY=Math.max(-maxY,Math.min(maxY,zoomY));
+}
 function applyZoom(){
  var img=$("zoomImg");if(!img)return;
- img.style.transform="translate(calc(-50% + "+zoomX+"px), calc(-50% + "+zoomY+"px)) scale("+zoomScale+")";
- var m=$("zoomMsg");if(m)m.textContent=Math.round(zoomScale*100)+"% — pinch or use ＋/− to zoom · drag to pan · tap ✕ to close"}
+ zoomClampPan();
+ var eff=zoomBase*zoomMult;
+ img.style.transform="translate(calc(-50% + "+zoomX+"px), calc(-50% + "+zoomY+"px)) scale("+eff+")";
+ var m=$("zoomMsg");if(m)m.textContent=Math.round(zoomMult*100)+"% — pinch or use ＋/− to zoom · drag to pan · tap ✕ to close"}
+function zoomFit(){
+ var img=$("zoomImg");if(!img)return;
+ if(img.naturalWidth&&img.naturalHeight){
+  var vs=zoomViewSize();
+  zoomBase=Math.min(vs.w/img.naturalWidth,vs.h/img.naturalHeight);
+ }else zoomBase=1;
+ zoomMult=1;zoomX=0;zoomY=0;applyZoom()}
 function openZoom(){
  if(!currentReceiptDataUrl)return;
  var ov=$("zoomOverlay"),img=$("zoomImg");
  if(!ov||!img)return;
- img.src=currentReceiptDataUrl;zoomReset();ov.classList.add("open")}
+ img.src=currentReceiptDataUrl;
+ /* Fit to the view once the image has loaded (naturalWidth is 0
+    before that); if it is already loaded, fit immediately. */
+ if(img.complete&&img.naturalWidth)zoomFit();
+ else img.onload=function(){zoomFit()};
+ ov.classList.add("open")}
 function closeZoom(){var ov=$("zoomOverlay");if(ov)ov.classList.remove("open")}
-function zoomReset(){zoomScale=1;zoomX=0;zoomY=0;applyZoom()}
-function zoomStep(f){zoomScale=Math.max(1,Math.min(6,zoomScale*f));if(zoomScale===1){zoomX=0;zoomY=0}applyZoom()}
+function zoomReset(){zoomFit()}
+function zoomStep(f){zoomMult=Math.max(1,Math.min(3,zoomMult*f));if(zoomMult===1){zoomX=0;zoomY=0}applyZoom()}
 function zoomInit(){
  var view=$("zoomView"),img=$("zoomImg");if(!view||!img)return;
  view.addEventListener("pointerdown",function(e){view.setPointerCapture(e.pointerId);zoomPointers[e.pointerId]={x:e.clientX,y:e.clientY}});
@@ -807,15 +883,87 @@ function zoomInit(){
   if(ids.length===2){
    var a=zoomPointers[ids[0]],b=zoomPointers[ids[1]];
    var dist=Math.hypot(a.x-b.x,a.y-b.y);
-   if(view._lastPinch){zoomStep(dist/view._lastPinch)}
+   if(view._lastPinch&&view._lastPinch>0){
+    /* Pinch zoom is smooth and capped: one move can change the zoom
+       by at most 25%, and zoomMult stays within 1–3x of fit. */
+    var ratio=Math.max(0.8,Math.min(1.25,dist/view._lastPinch));
+    zoomMult=Math.max(1,Math.min(3,zoomMult*ratio));
+    if(zoomMult===1){zoomX=0;zoomY=0}
+    applyZoom();
+   }
    view._lastPinch=dist;
-  }else if(zoomScale>1){zoomX+=e.clientX-prev.x;zoomY+=e.clientY-prev.y;applyZoom()}
+  }else if(zoomMult>1){zoomX+=e.clientX-prev.x;zoomY+=e.clientY-prev.y;applyZoom()}
  });
  function endPointer(e){delete zoomPointers[e.pointerId];if(Object.keys(zoomPointers).length<2)view._lastPinch=null}
  view.addEventListener("pointerup",endPointer);
  view.addEventListener("pointercancel",endPointer);
- view.addEventListener("wheel",function(e){e.preventDefault();zoomStep(e.deltaY<0?1.2:1/1.2)},{passive:false});
- img.addEventListener("dblclick",function(){if(zoomScale===1){zoomScale=2.5}else{zoomScale=1;zoomX=0;zoomY=0}applyZoom()});
+ view.addEventListener("wheel",function(e){e.preventDefault();zoomStep(e.deltaY<0?1.25:1/1.25)},{passive:false});
+ /* Double-tap toggles fit-to-width <-> 2x (readable, not extreme). */
+ img.addEventListener("dblclick",function(){if(zoomMult===1){zoomMult=2}else{zoomMult=1;zoomX=0;zoomY=0}applyZoom()});
+}
+/* ---- Fix 1 (v5): receipt OCR is native Google ML Kit, on-device ----
+   The Tesseract.js worker in the WebView read only 1 item ("HCCOUNT"
+   $8.00) from the Nov 21 receipt and stalled at 40% while loading.
+   Primary path is now native ML Kit text recognition via the
+   @capgo/capacitor-ocr Capacitor plugin (Google ML Kit 16.0.1 on
+   Android, offline, free, no API key, no upload — the photo stays on
+   the phone). The plugin is registered natively by `npx cap sync`
+   (android/app/src/main/assets/capacitor.plugins.json), so on Android
+   window.Capacitor.registerPlugin("Ocr") routes straight to the native
+   ML Kit code — no JS bundle needed. On web (or if ML Kit is
+   unavailable) registerPlugin throws / isSupported() is false, and we
+   fall through to the bundled Tesseract.js, then the CDN Tesseract,
+   then manual entry — never stuck with no progress and no fallback. */
+function getMlKitOcr(){
+ try{
+  if(!window.Capacitor||typeof window.Capacitor.registerPlugin!=="function")return null;
+  if(window.__groceronOcr)return window.__groceronOcr;
+  var Ocr=window.Capacitor.registerPlugin("Ocr");
+  window.__groceronOcr=Ocr;
+  return Ocr;
+ }catch(e){return null}
+}
+function mlKitLinesToText(blocks){
+ /* ML Kit returns blocks -> lines -> elements with bounding boxes.
+    Rebuild receipt lines: sort lines top-to-bottom, group lines that
+    sit on the same horizontal row (item name left, price right), join
+    each row left-to-right. This is what the receipt parser reads. */
+ var lines=[];
+ (blocks||[]).forEach(function(b){(b.lines||[]).forEach(function(l){lines.push(l)})});
+ lines.sort(function(a,b){return (a.boundingBox.top||0)-(b.boundingBox.top||0)});
+ var rows=[];
+ lines.forEach(function(l){
+  var top=l.boundingBox.top||0, h=l.boundingBox.height||12;
+  var row=null;
+  for(var i=0;i<rows.length;i++){
+   var first=rows[i][0];
+   if(Math.abs((first.boundingBox.top||0)-top)<Math.max(12,h*0.6)){row=rows[i];break}
+  }
+  if(row)row.push(l);else rows.push([l]);
+ });
+ return rows.map(function(row){
+  row.sort(function(a,b){return (a.boundingBox.left||0)-(b.boundingBox.left||0)});
+  return row.map(function(l){return l.text}).join("  ");
+ }).join("\n");
+}
+function mlKitAvgConfidence(blocks){
+ var sum=0,n=0;
+ (blocks||[]).forEach(function(b){(b.lines||[]).forEach(function(l){if(isFinite(l.confidence)){sum+=l.confidence;n++}})});
+ return n?Math.round(sum/n*100):0;
+}
+async function runMlKit(dataUrl,fileName){
+ var Ocr=getMlKitOcr();
+ if(!Ocr)throw new Error("ML Kit plugin not available (not a native app)");
+ var sup=await withTimeout(Ocr.isSupported(),5000,"ML Kit support check");
+ if(!sup||!sup.supported)throw new Error("ML Kit not supported on this device");
+ ocrStatus("Reading the receipt with the on-device reader (ML Kit)… <b>"+esc(fileName)+"</b> — native, nothing uploaded…");
+ var small=await downscaleImage(dataUrl);
+ var res=await withTimeout(
+  Ocr.recognizeText({base64:small,recognitionLevel:"accurate",languages:["en-US"],usesLanguageCorrection:true,script:"latin"}),
+  60000,"ML Kit reading");
+ var text=mlKitLinesToText(res.blocks||[]);
+ if(!text||!text.trim())throw new Error("ML Kit read no text from this photo");
+ return{text:text,confidence:mlKitAvgConfidence(res.blocks||[])};
 }
 async function runOCR(dataUrl,fileName){
  currentReceiptDataUrl=dataUrl;
@@ -823,6 +971,15 @@ async function runOCR(dataUrl,fileName){
  var zh=$("zoomHint");if(zh)zh.style.display="block"
  showSkipOcr(true);
  ocrStatus("Preparing the photo…");
+ /* Primary: native ML Kit. Any failure falls through to Tesseract. */
+ try{
+  var ml=await runMlKit(dataUrl,fileName);
+  showSkipOcr(false);
+  applyOCRResult(ml.text,fileName,ml.confidence,"ML Kit");
+  return;
+ }catch(eMl){
+  ocrStatus("⚠️ The on-device reader (ML Kit) didn’t work ("+esc((eMl&&eMl.message)||"unavailable")+") — trying the built-in reader…");
+ }
  var small;
  try{small=await downscaleImage(dataUrl)}catch(e){small=dataUrl}
  var worker=null;
@@ -835,20 +992,20 @@ async function runOCR(dataUrl,fileName){
   var res=await withTimeout(worker.recognize(small),60000,"On-device reading");
   await worker.terminate();worker=null;
   showSkipOcr(false);
-  applyOCRResult(res.data.text,fileName,res.data.confidence);
+  applyOCRResult(res.data.text,fileName,res.data.confidence,"Tesseract");
  }catch(e1){
   try{if(worker){await worker.terminate()}}catch(e){}
   worker=null;
   var why=(e1&&e1.message)?e1.message:"unknown error";
-  ocrStatus("⚠️ The on-device reader didn’t start ("+esc(why)+") — trying the online reader…");
+  ocrStatus("⚠️ The built-in reader didn’t start ("+esc(why)+") — trying the online reader…");
   try{
    if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js");
    var w2=await withTimeout(Tesseract.createWorker("eng"),45000,"Online reader");
    var r2=await withTimeout(w2.recognize(small),60000,"Online reading");
    await w2.terminate();
    showSkipOcr(false);
-   ocrStatus("⚠️ The on-device reader failed, so the online reader was used instead. Check every line below before saving.");
-   applyOCRResult(r2.data.text,fileName,r2.data.confidence);
+   ocrStatus("⚠️ The on-device readers failed, so the online reader was used instead. Check every line below before saving.");
+   applyOCRResult(r2.data.text,fileName,r2.data.confidence,"Tesseract (online)");
   }catch(e2){
    showSkipOcr(false);
    manualReceiptRows("⚠️ <b>Couldn’t read this receipt automatically.</b> ("+esc((e2&&e2.message)||"reader failed")+") The photo is shown above — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
@@ -859,18 +1016,21 @@ $("skipOcrBtn").onclick=function(){
  showSkipOcr(false);
  manualReceiptRows("OCR skipped — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
 };
-function applyOCRResult(text,fileName,conf){
+function applyOCRResult(text,fileName,conf,engine){
  var parsed=parseReceiptText(text);
- if(parsed.date){var iso=parseDateToISO(parsed.date);if(iso)recDate=iso}
- if(parsed.store)recStore=parsed.store;
+ /* The date comes from the OCR text — never from a seeded default.
+    If OCR didn't read a date, recDate stays empty and the total check
+    makes no comparison (see updateTotalCheck). */
+ recDate=parsed.date?parseDateToISO(parsed.date):"";
+ recStore=parsed.store||"";
  if(!parsed.rows.length){
-  ocrStatus("⚠️ <b>Couldn’t pick any items out of this receipt</b> (confidence "+Math.round(conf||0)+"%). The photo is shown above — type the items in below (the dropdown lists your common items).");
+  ocrStatus("⚠️ <b>Couldn’t pick any items out of this receipt</b>"+(engine?" ("+esc(engine)+", confidence "+Math.round(conf||0)+"%)":"")+". The photo is shown above — type the items in below (the dropdown lists your common items).");
   rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0]];renderRec();return;
  }
  rec=parsed.rows;
  renderRec();
  var t=rec.reduce(function(s,r){return s+r[3]},0);
- var msg="✓ Read <b>"+esc(fileName)+"</b>"+(parsed.store?" · "+esc(parsed.store):"")+(parsed.date?" · "+esc(parsed.date):"")+" — "+rec.length+" items, total "+money(t)+(parsed.total!=null?" (receipt prints "+money(parsed.total)+")":"")+". <b>Check every line below and correct it before saving</b> — OCR makes mistakes, and nothing is saved until you tap Save.";
+ var msg="✓ Read <b>"+esc(fileName)+"</b>"+(engine?" with "+esc(engine):"")+(parsed.store?" · "+esc(parsed.store):"")+(recDate?" · "+esc(fmtDay(recDate)):" · <b>date not read — please set it above</b>")+" — "+rec.length+" items, total "+money(t)+(parsed.total!=null?" (receipt prints "+money(parsed.total)+")":"")+". <b>Check every line below and correct it before saving</b> — OCR makes mistakes, and nothing is saved until you tap Save.";
  if(parsed.total!=null&&Math.abs(t-parsed.total)>0.01)msg+=" ⚠️ The lines add up to "+money(t)+" but the receipt prints "+money(parsed.total)+" — check the highlighted rows.";
  ocrStatus(msg);
 }
@@ -884,6 +1044,7 @@ function handleReceiptFile(input){
 $("file").onchange=function(){handleReceiptFile(this)};
 $("cameraFile").onchange=function(){handleReceiptFile(this)};
 $("saveRec").onclick=function(){
+ if(!rec.length){$("saveMsg").textContent="Nothing to save yet — upload a receipt first.";return}
  rememberCommonItems(rec.map(function(r){return r[0]}));
  if(recDate){try{localStorage.setItem("groceronLastReceipt",recDate)}catch(e){}}
  try{var all=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");all.push({savedAt:new Date().toISOString(),receiptDate:recDate,store:recStore,items:rec.map(function(r){return{name:r[0],qty:r[1],price:r[3]}}),total:rec.reduce(function(s,r){return s+r[3]},0)});localStorage.setItem("groceronReceipts",JSON.stringify(all))}catch(e){}
