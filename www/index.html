@@ -77,9 +77,9 @@ td input[type=number]{width:64px;text-align:right}
 .zoomBar button{background:#222;color:#fff;border:1px solid #555;border-radius:10px;padding:8px 14px;font-weight:750;min-height:44px}
 .zoomBar .zmsg{flex:1;text-align:center;font-size:13px;color:#ccc}
 .zoomView{flex:1;overflow:hidden;touch-action:none;position:relative}
-.zoomView img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;will-change:transform}</style></head><body>
+.zoomView img{position:absolute;left:0;top:0;max-width:none;max-height:none;will-change:transform;transform-origin:0 0}</style></head><body>
 <div class="topblank" aria-hidden="true"></div>
-<div class="mock"><b>v5 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v6 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -140,6 +140,9 @@ td input[type=number]{width:64px;text-align:right}
 <label class="btn alt" style="display:inline-block;padding:10px 16px;border-radius:11px">🖼 Choose from photos<input type="file" accept="image/*" id="file" hidden></label>
 </div>
 <p class="ocr" id="ocrStatus">No receipt loaded yet — take a photo or pick one from your photos. The receipt is read on this phone — nothing is uploaded anywhere.</p>
+<p class="ocr" id="ocrDiag"></p>
+<div class="row" style="margin-top:8px"><button class="btn alt" id="testOcrBtn">🔍 Test the on-device reader</button><span class="small">Checks whether the phone’s own reader (ML Kit) is actually available — tap it and tell Mate what it says if reading ever fails again.</span></div>
+<div class="note" style="margin-top:12px"><h3>📸 Photo tips — a straight, full-frame shot reads best</h3><p class="small" style="color:inherit">Fill the frame with the receipt, hold the phone straight above it (not at an angle), good light, no shadow across the paper, and flatten the creases if you can. A long receipt read as one photo is the hardest case — if the reading looks wrong, re-photograph just the items section.</p></div>
 <button class="btn alt" id="skipOcrBtn" style="display:none;margin-top:10px">✎ Skip OCR — type the items in myself</button>
 <img class="recimg" id="recImg" alt="Receipt photo" onclick="openZoom()"><p class="small" id="zoomHint" style="display:none">🔍 Tap the photo to zoom in and examine it closely.</p></div>
 <div class="card" style="margin-top:14px"><h3>Total check</h3>
@@ -149,6 +152,13 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small" id="match"></p>
 <button class="btn" id="saveRec">Save corrected receipt</button> <span class="small" id="saveMsg"></span>
 <p class="small">v1: saving here stores the receipt on this phone only. Desktop sync is not wired yet.</p></div>
+<div class="card" style="margin-top:14px"><h3>Cloud reader — Textract (off until you add a key)</h3>
+<p class="small">If the on-phone readers make a mess of a receipt, the app can send that one photo to <b>AWS Textract AnalyzeExpense</b> — a receipt-reading service that returns the date, store, total and line items as fields, for about <b>$0.01 a receipt</b>. It only runs when the on-phone read looks wrong, and only if you’ve added a key below. No key is in this app or its code — you type your own AWS key here and it stays on this phone only. Nothing is sent to AWS until then.</p>
+<div class="row"><label class="small" for="txRegion">Region</label><input type="text" id="txRegion" value="us-east-1" style="width:130px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></div>
+<div class="row" style="margin-top:8px"><label class="small" for="txKeyId">Access key ID</label><input type="text" id="txKeyId" placeholder="AKIA…" autocomplete="off" style="flex:1;min-width:160px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></div>
+<div class="row" style="margin-top:8px"><label class="small" for="txSecret">Secret access key</label><input type="password" id="txSecret" placeholder="Your AWS secret — stored on this phone only" autocomplete="off" style="flex:1;min-width:160px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></div>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="txSaveBtn">Save Textract key on this phone</button><button class="btn alt" id="txClearBtn">Remove key</button></div>
+<p class="small" id="txStatus">Textract is off — no key saved.</p></div>
 </div>
 <div class="card"><h3>Transcription — check &amp; correct</h3>
 <p class="small" id="recMeta">No receipt loaded yet.</p>
@@ -177,7 +187,7 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge. Quantities are capped at 2× your usual amount and never grow with the time since your last update — a month away from the app never turns into a giant list.</p></div>
 </div></div></section>
-<footer>v5 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v6 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <div class="zoomOverlay" id="zoomOverlay" role="dialog" aria-label="Receipt photo, zoomed">
 <div class="zoomBar"><button onclick="zoomStep(1/1.25)" aria-label="Zoom out">−</button><button onclick="zoomStep(1.25)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
@@ -693,6 +703,21 @@ function addRecRow(){
  var inputs=document.querySelectorAll("#recRows .acinput");
  var last=inputs[inputs.length-1];if(last){last.focus();openAcList(last,true)}}
 function deleteRecRow(i){rec.splice(i,1);renderRec()}
+function hasPriceAtEnd(l){return /-?\$?[\d,]+\.\d{2}\s*$/.test(l)}
+function mergeSplitRows(lines){
+ var out=[];
+ for(var i=0;i<lines.length;i++){
+  var l=lines[i], next=lines[i+1];
+  /* A UPC on its own line belongs to the row below it. */
+  if(/^\d{8,}$/.test(l)&&next){lines[i+1]=l+" "+next;continue}
+  /* A name with no price, followed by "2 @ $5.50 11.00" or a bare
+     price, is one row, not two. */
+  if(next&&!hasPriceAtEnd(l)&&(/^\d+\s*@/.test(next)||/^-?\$?[\d,]+\.\d{2}$/.test(next))){
+   lines[i+1]=l+" "+next;continue}
+  out.push(l);
+ }
+ return out;
+}
 /* ---- Receipt OCR: ML Kit first (v5), Tesseract as fallback ----
    1) native ML Kit via @capgo/capacitor-ocr (primary, on-device);
    2) bundled Tesseract (tesseract/ + tessdata/eng.traineddata) if ML Kit
@@ -707,6 +732,12 @@ function ocrStatus(t){var el=$("ocrStatus");if(el)el.innerHTML=t}
 var REC_SKIP=/^(SUBTOTAL|TOTAL|TAX|GST|PST|CHANGE|BALANCE|POINTS|SAVINGS|DIG STAMP|MEMBER PRICING|REDEEM|COUPON|CREDIT TN|CUSTOMER COPY|TRANS\.?\s*TYPE|ACCOUNT|CARD NUMBER|CARD TYPE|DATE\/?TIME|REF\.?\s*#|AUTH\s*#|NUMBER OF ITEMS|THANK YOU|VISIT US|LIKE US|SCAN THE CODE|WIN A|CLAIM YOUR|FREE BUTTER|OR\s+1,000,000|FULL CONTEST|CODE:)/i;
 function parseReceiptText(text){
  var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
+ /* OCR (ML Kit and Tesseract both) often splits one receipt row across
+    two lines: the name on one line, "2 @ $5.50 11.00" or a bare price
+    on the next — or a UPC on its own line above the name. Merge those
+    back together before parsing, or items are lost. A line is merged
+    into the next one only when it has no price of its own. */
+ lines=mergeSplitRows(lines);
  var store="",date="";
  lines.forEach(function(l){
   var m=l.match(/NO.?FRILLS|REAL CANADIAN SUPERSTORE|SUPERSTORE|WALMART|SAVE-ON-FOODS|SAFEWAY|FRESHCO/i);
@@ -789,27 +820,106 @@ function withTimeout(promise,ms,label){
  return Promise.race([promise,timeout]).then(function(v){clearTimeout(timer);return v},
   function(e){clearTimeout(timer);throw e});
 }
-function downscaleImage(dataUrl){
- return new Promise(function(resolve){
-  /* Safety net: if the image never loads (or the WebView won't decode
-     it), give up after 5 s and OCR the original — never hang here. */
+/* ---- Preprocessing (v6): what the photo looks like before OCR ----
+   A phone photo of a crumpled receipt is the hardest input any OCR
+   gets: background around the paper, low contrast, creases. Before
+   any reader sees it, the app now: (1) trims the margins to the
+   receipt paper itself, (2) converts to grayscale and boosts
+   contrast, (3) downscales to at most 1400 px on the long side —
+   ML Kit reads small print fine at that size, and a smaller image
+   also means a smaller payload through the native bridge.
+   The full-resolution original is kept separately for the zoom
+   viewer; OCR always works on this processed copy. */
+function loadImageEl(dataUrl){
+ return new Promise(function(resolve,reject){
   var done=false;
-  var guard=setTimeout(function(){if(!done){done=true;resolve(dataUrl)}},5000);
+  var guard=setTimeout(function(){if(!done){done=true;reject(new Error("photo did not load"))}},5000);
   var img=new Image();
-  img.onload=function(){
-   if(done)return;done=true;clearTimeout(guard);
-   var maxSide=2000, w=img.naturalWidth, h=img.naturalHeight;
-   if(Math.max(w,h)<=maxSide){resolve(dataUrl);return}
-   var scale=maxSide/Math.max(w,h);
-   var cv=document.createElement("canvas");
-   cv.width=Math.round(w*scale); cv.height=Math.round(h*scale);
-   var ctx=cv.getContext("2d");
-   try{ctx.filter="grayscale(1) contrast(1.15)"}catch(e){}
-   ctx.drawImage(img,0,0,cv.width,cv.height);
-   resolve(cv.toDataURL("image/jpeg",0.85));
-  };
-  img.onerror=function(){if(!done){done=true;clearTimeout(guard);resolve(dataUrl)}};
+  img.onload=function(){if(!done){done=true;clearTimeout(guard);resolve(img)}};
+  img.onerror=function(){if(!done){done=true;clearTimeout(guard);reject(new Error("photo did not load"))}};
   img.src=dataUrl;
+ });
+}
+function trimBBox(w,h,luma){
+ /* Pure function (testable): given a row-major luminance array, find
+    the bounding box of pixels that differ from the corner background
+    by more than 48. Returns {x,y,w,h} in pixels, or null to keep the
+    whole image. A receipt on a dark table is white paper — the box is
+    the paper; on a light table the box is roughly the whole image. */
+ var bg=0,n=0, i, x, y;
+ var corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
+ corners.forEach(function(c){for(var dy=0;dy<8;dy++)for(var dx=0;dx<8;dx++){
+  var px=Math.max(0,Math.min(w-1,c[0]+dx-4)), py=Math.max(0,Math.min(h-1,c[1]+dy-4));
+  bg+=luma[py*w+px];n++}});
+ bg/=n||1;
+ var minX=w,minY=h,maxX=-1,maxY=-1;
+ for(y=0;y<h;y++)for(x=0;x<w;x++){
+  if(Math.abs(luma[y*w+x]-bg)>48){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+ }
+ if(maxX<0)return null;
+ var pad=24;
+ minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+ maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
+ var bw=maxX-minX+1, bh=maxY-minY+1;
+ /* Only crop when it actually removes background (at least 8% of the
+    image) and keeps at least 25% of it — otherwise keep the whole. */
+ var area=bw*bh/(w*h);
+ if(area>0.92||area<0.25)return null;
+ return{x:minX,y:minY,w:bw,h:bh};
+}
+function canvasToJpeg(cv,q){return cv.toDataURL("image/jpeg",q||0.85)}
+async function preprocessImage(dataUrl,maxSide){
+ maxSide=maxSide||1400;
+ var img;
+ try{img=await loadImageEl(dataUrl)}catch(e){return{dataUrl:dataUrl,width:0,height:0,trimmed:false}}
+ var scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+ var w=Math.max(1,Math.round(img.naturalWidth*scale)), h=Math.max(1,Math.round(img.naturalHeight*scale));
+ var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+ var ctx=cv.getContext("2d",{willReadFrequently:true});
+ try{ctx.filter="grayscale(1) contrast(1.3) brightness(1.05)"}catch(e){}
+ ctx.drawImage(img,0,0,w,h);
+ /* Margin trim on a small analysis copy, then re-draw cropped. */
+ var trimmed=false;
+ try{
+  var aw=Math.min(w,400), ah=Math.round(h*aw/w);
+  var ac=document.createElement("canvas");ac.width=aw;ac.height=ah;
+  var actx=ac.getContext("2d",{willReadFrequently:true});
+  actx.drawImage(cv,0,0,aw,ah);
+  var d=actx.getImageData(0,0,aw,ah).data, luma=new Array(aw*ah);
+  for(var i=0;i<aw*ah;i++)luma[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+  var box=trimBBox(aw,ah,luma);
+  if(box){
+   var sx=Math.round(box.x*w/aw), sy=Math.round(box.y*h/ah), sw=Math.round(box.w*w/aw), sh=Math.round(box.h*h/ah);
+   var cv2=document.createElement("canvas");cv2.width=sw;cv2.height=sh;
+   var ctx2=cv2.getContext("2d");
+   ctx2.drawImage(cv,sx,sy,sw,sh,0,0,sw,sh);
+   cv=cv2;w=sw;h=sh;trimmed=true;
+  }
+ }catch(e){/* trim is best-effort; a failure keeps the untrimmed image */}
+ return{dataUrl:canvasToJpeg(cv,0.82),width:w,height:h,trimmed:trimmed};
+}
+function downscaleImage(dataUrl){
+ /* Kept for the Tesseract path: same preprocessing, capped at 2000 px. */
+ return preprocessImage(dataUrl,2000).then(function(p){return p.dataUrl},function(){return dataUrl});
+}
+function splitImageSections(prep){
+ /* A long receipt, split into 3 overlapping vertical sections so each
+    one is read on its own (each section is also a smaller bridge
+    payload). Sections overlap by ~12% so a row on a boundary is read
+    at least once; merging dedupes it by text + position. */
+ return new Promise(function(resolve){
+  loadImageEl(prep.dataUrl).then(function(img){
+   var parts=[], n=3, frac=1/n+0.06;
+   for(var i=0;i<n;i++){
+    var topFrac=Math.max(0,i/n-0.03), hFrac=frac;
+    if(i===n-1)hFrac=1-topFrac;
+    var sy=Math.round(img.naturalHeight*topFrac), sh=Math.round(img.naturalHeight*hFrac);
+    var cv=document.createElement("canvas");cv.width=img.naturalWidth;cv.height=sh;
+    var ctx=cv.getContext("2d");ctx.drawImage(img,0,sy,img.naturalWidth,sh,0,0,img.naturalWidth,sh);
+    parts.push({dataUrl:canvasToJpeg(cv,0.82),topPx:sy,heightPx:sh});
+   }
+   resolve(parts);
+  },function(){resolve([])});
  });
 }
 function ocrLogger(m,fileName){
@@ -828,51 +938,61 @@ function manualReceiptRows(msg){
  recDate="";recStore="";
  rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0],["",1,"",0,0]];renderRec();
 }
-/* ---- Fix 3 (v5): zoom that can't get stuck ----
-   v4 bug: the image opened at its natural size (a 3000 px photo in a
-   ~400 px view), so at "1x" the user already saw only a corner, and
-   panning was unclamped — the receipt could be dragged into a dead area
-   and never come back. Now the viewer starts FIT-TO-WIDTH (the whole
-   receipt visible), zoom is a multiplier on that fit (1x = fit, max 3x),
-   +/- steps are 25% (not 2x), pinch is smooth and capped, and panning
-   is clamped so the image can never be dragged out of reach. The zoomed
-   image is the full-resolution original, not the OCR copy. */
-var currentReceiptDataUrl=null, zoomBase=1, zoomMult=1, zoomX=0, zoomY=0, zoomPointers={};
+/* ---- Zoom (v6): explicit top-left model ----
+   v5 bug (found Dec 28, 2026): the image was positioned with
+   left:50%/top:50% and transform translate(-50%+x) scale(eff). With a
+   scale in the transform, the -50% centring and the pan offsets no
+   longer mean what the clamp assumed — zooming shifted the image and
+   the pan could strand it in a dead area ("stuck in one area").
+   v6 model, unambiguous: the image sits at left:0/top:0 with
+   transform-origin 0 0, and zoomX/zoomY are the SCREEN-pixel position
+   of its top-left corner. Displayed size = natural size x zoomScale.
+   Fit = whole receipt visible, centred. Pan is clamped to the exact
+   range that keeps every part reachable: if the scaled image is
+   smaller than the view it is centred (no pan); otherwise its
+   top-left stays within [view - scaled, 0] on each axis. Pinch zoom
+   anchors on the pinch midpoint, so the receipt under your fingers
+   stays under your fingers. */
+var currentReceiptDataUrl=null, zoomScale=1, zoomFitScale=1, zoomX=0, zoomY=0, zoomPointers={};
 function zoomViewSize(){var v=$("zoomView");return v?{w:v.clientWidth||1,h:v.clientHeight||1}:{w:1,h:1}}
-function zoomClampPan(){
+function zoomClamp(){
  var img=$("zoomImg");if(!img||!img.naturalWidth)return;
- var vs=zoomViewSize(), eff=zoomBase*zoomMult;
- var maxX=Math.max(0,(img.naturalWidth*eff-vs.w)/2);
- var maxY=Math.max(0,(img.naturalHeight*eff-vs.h)/2);
- zoomX=Math.max(-maxX,Math.min(maxX,zoomX));
- zoomY=Math.max(-maxY,Math.min(maxY,zoomY));
+ var vs=zoomViewSize(), w=img.naturalWidth*zoomScale, h=img.naturalHeight*zoomScale;
+ zoomX=w<=vs.w?(vs.w-w)/2:Math.max(vs.w-w,Math.min(0,zoomX));
+ zoomY=h<=vs.h?(vs.h-h)/2:Math.max(vs.h-h,Math.min(0,zoomY));
 }
 function applyZoom(){
  var img=$("zoomImg");if(!img)return;
- zoomClampPan();
- var eff=zoomBase*zoomMult;
- img.style.transform="translate(calc(-50% + "+zoomX+"px), calc(-50% + "+zoomY+"px)) scale("+eff+")";
- var m=$("zoomMsg");if(m)m.textContent=Math.round(zoomMult*100)+"% — pinch or use ＋/− to zoom · drag to pan · tap ✕ to close"}
+ zoomClamp();
+ img.style.transform="translate("+zoomX+"px, "+zoomY+"px) scale("+zoomScale+")";
+ var m=$("zoomMsg");if(m)m.textContent=Math.round(zoomScale/zoomFitScale*100)+"% — pinch or use ＋/− to zoom · drag to pan · tap ✕ to close"}
 function zoomFit(){
  var img=$("zoomImg");if(!img)return;
  if(img.naturalWidth&&img.naturalHeight){
   var vs=zoomViewSize();
-  zoomBase=Math.min(vs.w/img.naturalWidth,vs.h/img.naturalHeight);
- }else zoomBase=1;
- zoomMult=1;zoomX=0;zoomY=0;applyZoom()}
+  zoomFitScale=Math.min(vs.w/img.naturalWidth,vs.h/img.naturalHeight);
+ }else zoomFitScale=1;
+ zoomScale=zoomFitScale;zoomX=0;zoomY=0;applyZoom()}
 function openZoom(){
  if(!currentReceiptDataUrl)return;
  var ov=$("zoomOverlay"),img=$("zoomImg");
  if(!ov||!img)return;
  img.src=currentReceiptDataUrl;
- /* Fit to the view once the image has loaded (naturalWidth is 0
-    before that); if it is already loaded, fit immediately. */
  if(img.complete&&img.naturalWidth)zoomFit();
  else img.onload=function(){zoomFit()};
  ov.classList.add("open")}
 function closeZoom(){var ov=$("zoomOverlay");if(ov)ov.classList.remove("open")}
 function zoomReset(){zoomFit()}
-function zoomStep(f){zoomMult=Math.max(1,Math.min(3,zoomMult*f));if(zoomMult===1){zoomX=0;zoomY=0}applyZoom()}
+function zoomStep(f){zoomSetScale(zoomScale*f)}
+function zoomSetScale(s){
+ var img=$("zoomImg");if(!img)return;
+ var vs=zoomViewSize();
+ var ns=Math.max(zoomFitScale,Math.min(zoomFitScale*3,s));
+ /* Anchor the zoom on the view centre, so the middle of the receipt
+    stays in the middle as you zoom. */
+ var cx=vs.w/2, cy=vs.h/2, r=ns/zoomScale;
+ zoomX=cx-(cx-zoomX)*r; zoomY=cy-(cy-zoomY)*r;
+ zoomScale=ns;applyZoom()}
 function zoomInit(){
  var view=$("zoomView"),img=$("zoomImg");if(!view||!img)return;
  view.addEventListener("pointerdown",function(e){view.setPointerCapture(e.pointerId);zoomPointers[e.pointerId]={x:e.clientX,y:e.clientY}});
@@ -884,22 +1004,24 @@ function zoomInit(){
    var a=zoomPointers[ids[0]],b=zoomPointers[ids[1]];
    var dist=Math.hypot(a.x-b.x,a.y-b.y);
    if(view._lastPinch&&view._lastPinch>0){
-    /* Pinch zoom is smooth and capped: one move can change the zoom
-       by at most 25%, and zoomMult stays within 1–3x of fit. */
     var ratio=Math.max(0.8,Math.min(1.25,dist/view._lastPinch));
-    zoomMult=Math.max(1,Math.min(3,zoomMult*ratio));
-    if(zoomMult===1){zoomX=0;zoomY=0}
-    applyZoom();
+    /* Pinch midpoint, relative to the view: the point under the
+       midpoint stays under it while the scale changes. */
+    var vs=zoomViewSize(), mx=(a.x+b.x)/2-view.getBoundingClientRect().left, my=(a.y+b.y)/2-view.getBoundingClientRect().top;
+    var ns=Math.max(zoomFitScale,Math.min(zoomFitScale*3,zoomScale*ratio));
+    var r=ns/zoomScale;
+    zoomX=mx-(mx-zoomX)*r; zoomY=my-(my-zoomY)*r;
+    zoomScale=ns;applyZoom();
    }
    view._lastPinch=dist;
-  }else if(zoomMult>1){zoomX+=e.clientX-prev.x;zoomY+=e.clientY-prev.y;applyZoom()}
+  }else if(zoomScale>zoomFitScale){zoomX+=e.clientX-prev.x;zoomY+=e.clientY-prev.y;applyZoom()}
  });
  function endPointer(e){delete zoomPointers[e.pointerId];if(Object.keys(zoomPointers).length<2)view._lastPinch=null}
  view.addEventListener("pointerup",endPointer);
  view.addEventListener("pointercancel",endPointer);
  view.addEventListener("wheel",function(e){e.preventDefault();zoomStep(e.deltaY<0?1.25:1/1.25)},{passive:false});
- /* Double-tap toggles fit-to-width <-> 2x (readable, not extreme). */
- img.addEventListener("dblclick",function(){if(zoomMult===1){zoomMult=2}else{zoomMult=1;zoomX=0;zoomY=0}applyZoom()});
+ /* Double-tap toggles fit <-> 2x fit (readable, not extreme). */
+ img.addEventListener("dblclick",function(){if(zoomScale<=zoomFitScale*1.01){zoomSetScale(zoomFitScale*2)}else{zoomFit()}});
 }
 /* ---- Fix 1 (v5): receipt OCR is native Google ML Kit, on-device ----
    The Tesseract.js worker in the WebView read only 1 item ("HCCOUNT"
@@ -914,6 +1036,36 @@ function zoomInit(){
    unavailable) registerPlugin throws / isSupported() is false, and we
    fall through to the bundled Tesseract.js, then the CDN Tesseract,
    then manual entry — never stuck with no progress and no fallback. */
+/* ---- v6 diagnosis: why ML Kit didn't run in v5 ----
+   The v5 video shows "Read … with Tesseract (online)" — ML Kit never
+   ran, and the app fell back silently (the failure message was
+   overwritten by the Tesseract result). From the code, the prime
+   suspects are: (1) the photo was passed to the native plugin as one
+   giant base64 string through the WebView bridge (a 2000 px JPEG is
+   several hundred KB of JSON — the bridge can reject or truncate
+   that, and the plugin then fails to decode it); (2) the call threw
+   and the catch swallowed the reason. v6 fixes both: the image goes
+   to ML Kit as a FILE (written to the app's cache with the
+   Filesystem plugin — the plugin author's recommended route), with
+   base64 only as a fallback on a much smaller image; and every
+   failure is written to a persistent diagnostics line on this screen
+   (and localStorage) that the result message never overwrites, so
+   the next diagnosis has the actual error to work with. */
+function ocrDiagSet(t){
+ try{localStorage.setItem("groceronOcrDiag",JSON.stringify({ts:new Date().toISOString(),text:t}))}catch(e){}
+ var el=$("ocrDiag");if(el)el.textContent=t}
+function ocrDiagShow(){
+ var el=$("ocrDiag");if(!el)return;
+ try{var d=JSON.parse(localStorage.getItem("groceronOcrDiag")||"null");
+  if(d&&d.text)el.textContent="Reader diagnostics: "+d.text}catch(e){}}
+function getFilesystem(){
+ try{
+  if(!window.Capacitor||typeof window.Capacitor.registerPlugin!=="function")return null;
+  if(window.__groceronFs)return window.__groceronFs;
+  var Fs=window.Capacitor.registerPlugin("Filesystem");
+  window.__groceronFs=Fs;return Fs;
+ }catch(e){return null}
+}
 function getMlKitOcr(){
  try{
   if(!window.Capacitor||typeof window.Capacitor.registerPlugin!=="function")return null;
@@ -923,47 +1075,162 @@ function getMlKitOcr(){
   return Ocr;
  }catch(e){return null}
 }
-function mlKitLinesToText(blocks){
+function stripDataPrefix(s){var i=String(s||"").indexOf(",");return i>=0&&String(s).indexOf("data:")===0?String(s).slice(i+1):String(s||"")}
+async function testMlKit(){
+ ocrDiagSet("Testing the on-device reader…");
+ try{
+  var Ocr=getMlKitOcr();
+  if(!Ocr)throw new Error("ML Kit plugin not available — window.Capacitor.registerPlugin is missing or this is not the native app");
+  var ver="?", sup=null;
+  try{var v=await withTimeout(Ocr.getPluginVersion(),5000,"ML Kit version check");ver=(v&&v.version)||"?"}catch(e){ver="unknown ("+((e&&e.message)||"no version")+")"}
+  sup=await withTimeout(Ocr.isSupported(),5000,"ML Kit support check");
+  if(!sup||!sup.supported)throw new Error("ML Kit reports not supported on this device");
+  ocrDiagSet("✓ On-device reader (ML Kit) is available — plugin v"+ver+", supported on this device. If a receipt still falls back, the failure will be shown here with its reason.");
+ }catch(e){
+  ocrDiagSet("✗ On-device reader (ML Kit) did NOT work: "+((e&&e.message)||"unknown error")+" — receipts will fall back to the built-in reader. Tell Mate this exact message.");
+ }
+}
+function mlKitElementsToRows(blocks,topOffsetPx){
  /* ML Kit returns blocks -> lines -> elements with bounding boxes.
-    Rebuild receipt lines: sort lines top-to-bottom, group lines that
-    sit on the same horizontal row (item name left, price right), join
-    each row left-to-right. This is what the receipt parser reads. */
+    Rebuild receipt rows from the ELEMENTS (words), not from the line
+    text: group words whose vertical centres overlap into one row,
+    sort each row left-to-right, sort rows top-to-bottom. That keeps
+    "DBL CHOC MUFFINS MRJ" and "5.00" on the same row even when ML Kit
+    puts them in different blocks, and it is what the receipt parser
+    reads. topOffsetPx shifts every box down (for sectioned reads). */
+ var els=[];
+ (blocks||[]).forEach(function(b){(b.lines||[]).forEach(function(l){
+  (l.elements||[]).forEach(function(el){
+   var bb=el.boundingBox||l.boundingBox||{left:0,top:0,width:0,height:12};
+   els.push({text:el.text,left:bb.left||0,top:(bb.top||0)+(topOffsetPx||0),width:bb.width||0,height:bb.height||12});
+  });
+  if(!(l.elements&&l.elements.length)&&l.text){
+   var bb=l.boundingBox||{left:0,top:0,width:0,height:12};
+   els.push({text:l.text,left:bb.left||0,top:(bb.top||0)+(topOffsetPx||0),width:bb.width||0,height:bb.height||12});
+  }
+ })});
+ els=els.filter(function(e){return e.text&&String(e.text).trim()});
+ els.sort(function(a,b){return (a.top+a.height/2)-(b.top+b.height/2)});
+ var rows=[];
+ els.forEach(function(el){
+  var cy=el.top+el.height/2, row=null;
+  for(var i=0;i<rows.length;i++){
+   var r=rows[i], rcy=r.top+r.height/2;
+   if(Math.abs(rcy-cy)<Math.max(10,r.height*0.6,el.height*0.6)){row=r;break}
+  }
+  if(!row){row={top:el.top,height:el.height,els:[]};rows.push(row)}
+  row.els.push(el);
+  row.top=Math.min(row.top,el.top);row.height=Math.max(row.height,el.height);
+ });
+ rows.sort(function(a,b){return a.top-b.top});
+ return rows.map(function(r){
+  r.els.sort(function(a,b){return a.left-b.left});
+  return r.els.map(function(e){return e.text}).join(" ");
+ });
+}
+function mlKitLinesToText(blocks){
+ /* Fallback when blocks have no elements: the line text, in
+    top-to-bottom order. */
  var lines=[];
  (blocks||[]).forEach(function(b){(b.lines||[]).forEach(function(l){lines.push(l)})});
  lines.sort(function(a,b){return (a.boundingBox.top||0)-(b.boundingBox.top||0)});
- var rows=[];
- lines.forEach(function(l){
-  var top=l.boundingBox.top||0, h=l.boundingBox.height||12;
-  var row=null;
-  for(var i=0;i<rows.length;i++){
-   var first=rows[i][0];
-   if(Math.abs((first.boundingBox.top||0)-top)<Math.max(12,h*0.6)){row=rows[i];break}
-  }
-  if(row)row.push(l);else rows.push([l]);
- });
- return rows.map(function(row){
-  row.sort(function(a,b){return (a.boundingBox.left||0)-(b.boundingBox.left||0)});
-  return row.map(function(l){return l.text}).join("  ");
- }).join("\n");
+ return lines.map(function(l){return l.text}).join("\n");
 }
 function mlKitAvgConfidence(blocks){
  var sum=0,n=0;
  (blocks||[]).forEach(function(b){(b.lines||[]).forEach(function(l){if(isFinite(l.confidence)){sum+=l.confidence;n++}})});
  return n?Math.round(sum/n*100):0;
 }
-async function runMlKit(dataUrl,fileName){
+function mlKitTextFromBlocks(blocks,topOffsetPx){
+ var rows=mlKitElementsToRows(blocks,topOffsetPx);
+ if(rows.length)return rows.join("\n");
+ return mlKitLinesToText(blocks);
+}
+function ocrQuality(parsed){
+ /* Is this read good enough to show, or should we retry / fall back?
+    Good = at least 2 item rows, or 1 row whose lines add up to the
+    printed total. The Nov 21 receipt must come out as 2 rows totalling
+    $8.00; "1 item, $8.00, no date" is a poor read. */
+ var rows=parsed.rows||[];
+ var sum=rows.reduce(function(s,r){return s+r[3]},0);
+ var totalOk=parsed.total!=null&&Math.abs(sum-parsed.total)<0.01;
+ return{rows:rows.length,sum:sum,total:parsed.total,totalOk:totalOk,
+  good:rows.length>=2||(rows.length===1&&totalOk),
+  why:rows.length===0?"no items found":(rows.length<2&&!totalOk?"only "+rows.length+" item"+(rows.length===1?"":"s")+" and the lines don't add up to the printed total":"ok")};
+}
+async function callMlKitOnImage(prep,fileName){
+ /* One ML Kit read of one (preprocessed) image. File-path route
+    first: the image is written to the app's cache and ML Kit is
+    given the file path — no giant base64 string through the bridge.
+    Base64 (of the same small, preprocessed image) only if writing
+    the file fails. The route used and any error are returned, so the
+    diagnostics line can say exactly what happened. */
  var Ocr=getMlKitOcr();
- if(!Ocr)throw new Error("ML Kit plugin not available (not a native app)");
- var sup=await withTimeout(Ocr.isSupported(),5000,"ML Kit support check");
- if(!sup||!sup.supported)throw new Error("ML Kit not supported on this device");
+ if(!Ocr)throw new Error("ML Kit plugin not available (registerPlugin missing — is this the native app?)");
+ if(window.__groceronMlSupported!==true){
+  var sup=await withTimeout(Ocr.isSupported(),5000,"ML Kit support check");
+  if(!sup||!sup.supported)throw new Error("ML Kit reports not supported on this device");
+  window.__groceronMlSupported=true;
+ }
+ var lastErr=null, route="";
+ var Fs=getFilesystem();
+ if(Fs){
+  try{
+   var wf=await withTimeout(Fs.writeFile({path:"groceron-ocr.jpg",data:stripDataPrefix(prep.dataUrl),directory:"CACHE"}),20000,"Writing the photo for ML Kit");
+   var uri=wf&&wf.uri;
+   if(!uri)throw new Error("Filesystem wrote the photo but returned no path");
+   var res=await withTimeout(Ocr.recognizeText({path:uri,script:"latin"}),60000,"ML Kit reading");
+   route="file";
+   return{blocks:res.blocks||[],route:route};
+  }catch(e){lastErr=e}
+ }
+ try{
+  var res2=await withTimeout(Ocr.recognizeText({base64:prep.dataUrl,script:"latin"}),60000,"ML Kit reading (base64)");
+  route="base64";
+  return{blocks:res2.blocks||[],route:route};
+ }catch(e2){
+  var why="ML Kit failed";
+  if(lastErr)why+=" (file route: "+((lastErr&&lastErr.message)||"unknown error")+"; base64 route: "+((e2&&e2.message)||"unknown error")+")";
+  else why+=" ("+((e2&&e2.message)||"unknown error")+")";
+  throw new Error(why);
+ }
+}
+async function runMlKit(dataUrl,fileName){
+ ocrStatus("Preparing the photo for the on-device reader (ML Kit)… <b>"+esc(fileName)+"</b> — native, nothing uploaded…");
+ var prep=await preprocessImage(dataUrl,1400);
  ocrStatus("Reading the receipt with the on-device reader (ML Kit)… <b>"+esc(fileName)+"</b> — native, nothing uploaded…");
- var small=await downscaleImage(dataUrl);
- var res=await withTimeout(
-  Ocr.recognizeText({base64:small,recognitionLevel:"accurate",languages:["en-US"],usesLanguageCorrection:true,script:"latin"}),
-  60000,"ML Kit reading");
- var text=mlKitLinesToText(res.blocks||[]);
- if(!text||!text.trim())throw new Error("ML Kit read no text from this photo");
- return{text:text,confidence:mlKitAvgConfidence(res.blocks||[])};
+ var first=await callMlKitOnImage(prep,fileName);
+ var text=mlKitTextFromBlocks(first.blocks);
+ var parsed=parseReceiptText(text);
+ var q=ocrQuality(parsed);
+ if(q.good)return{text:text,confidence:mlKitAvgConfidence(first.blocks),route:first.route,sectionsUsed:false,quality:q};
+ /* Poor read — a long receipt read as one photo is the hardest case.
+    Retry it in 3 overlapping sections and merge the lines in order. */
+ ocrStatus("The first read looked wrong ("+esc(q.why)+") — re-reading the receipt in sections…");
+ var parts=await splitImageSections(prep);
+ var allBlocks=[], confSum=0, confN=0;
+ for(var i=0;i<parts.length;i++){
+  try{
+   var sec=await callMlKitOnImage({dataUrl:parts[i].dataUrl},fileName);
+   (sec.blocks||[]).forEach(function(b){
+    var nb=JSON.parse(JSON.stringify(b));
+    (nb.lines||[]).forEach(function(l){
+     if(l.boundingBox)l.boundingBox.top=(l.boundingBox.top||0)+parts[i].topPx;
+     (l.elements||[]).forEach(function(el){if(el.boundingBox)el.boundingBox.top=(el.boundingBox.top||0)+parts[i].topPx});
+    });
+    allBlocks.push(nb);
+   });
+   confSum+=mlKitAvgConfidence(sec.blocks||[]);confN++;
+  }catch(e){/* one bad section must not kill the retry */}
+ }
+ if(allBlocks.length){
+  var text2=mlKitTextFromBlocks(allBlocks);
+  var parsed2=parseReceiptText(text2);
+  var q2=ocrQuality(parsed2);
+  if(q2.rows>q.rows||(q2.totalOk&&!q.totalOk))return{text:text2,confidence:confN?Math.round(confSum/confN):0,route:first.route,sectionsUsed:true,quality:q2};
+  return{text:text,confidence:mlKitAvgConfidence(first.blocks),route:first.route,sectionsUsed:false,quality:q};
+ }
+ throw new Error("ML Kit read the receipt but found "+q.why);
 }
 async function runOCR(dataUrl,fileName){
  currentReceiptDataUrl=dataUrl;
@@ -971,14 +1238,21 @@ async function runOCR(dataUrl,fileName){
  var zh=$("zoomHint");if(zh)zh.style.display="block"
  showSkipOcr(true);
  ocrStatus("Preparing the photo…");
- /* Primary: native ML Kit. Any failure falls through to Tesseract. */
+ var failures=[];
+ /* Primary: native ML Kit. Any failure is recorded (not swallowed)
+    and shown on the diagnostics line, which the result never
+    overwrites. */
  try{
   var ml=await runMlKit(dataUrl,fileName);
   showSkipOcr(false);
-  applyOCRResult(ml.text,fileName,ml.confidence,"ML Kit");
+  ocrDiagSet("Last read: ML Kit ("+ml.route+" route"+(ml.sectionsUsed?", sections":"")+") · "+ml.quality.rows+" items · "+(ml.quality.total!=null?"total "+money(ml.quality.total):"no total read")+".");
+  applyOCRResult(ml.text,fileName,ml.confidence,"ML Kit"+(ml.sectionsUsed?" (sections)":""));
   return;
  }catch(eMl){
-  ocrStatus("⚠️ The on-device reader (ML Kit) didn’t work ("+esc((eMl&&eMl.message)||"unavailable")+") — trying the built-in reader…");
+  var mMl=(eMl&&eMl.message)||"unavailable";
+  failures.push("ML Kit: "+mMl);
+  ocrDiagSet("ML Kit didn’t work: "+mMl+" — fell back to the built-in reader. (Tap “Test the on-device reader” above and tell Mate this exact message.)");
+  ocrStatus("⚠️ The on-device reader (ML Kit) didn’t work ("+esc(mMl)+") — trying the built-in reader…");
  }
  var small;
  try{small=await downscaleImage(dataUrl)}catch(e){small=dataUrl}
@@ -992,11 +1266,21 @@ async function runOCR(dataUrl,fileName){
   var res=await withTimeout(worker.recognize(small),60000,"On-device reading");
   await worker.terminate();worker=null;
   showSkipOcr(false);
+  var pT=parseReceiptText(res.data.text), qT=ocrQuality(pT);
+  ocrDiagSet("Last read: built-in Tesseract · "+qT.rows+" items · "+(qT.total!=null?"total "+money(qT.total):"no total read")+". (ML Kit failed: "+failures.join("; ")+")");
+  if(qT.good){applyOCRResult(res.data.text,fileName,res.data.confidence,"Tesseract");return}
+  /* Built-in read also looks wrong — Textract (if set up) gets a
+     chance before the online reader. */
+  if(textractConfigured()){
+   var tx=await tryTextract(dataUrl,fileName,"built-in read looked wrong ("+qT.why+")");
+   if(tx){showSkipOcr(false);return}
+  }
   applyOCRResult(res.data.text,fileName,res.data.confidence,"Tesseract");
  }catch(e1){
   try{if(worker){await worker.terminate()}}catch(e){}
   worker=null;
   var why=(e1&&e1.message)?e1.message:"unknown error";
+  failures.push("built-in Tesseract: "+why);
   ocrStatus("⚠️ The built-in reader didn’t start ("+esc(why)+") — trying the online reader…");
   try{
    if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js");
@@ -1005,19 +1289,180 @@ async function runOCR(dataUrl,fileName){
    await w2.terminate();
    showSkipOcr(false);
    ocrStatus("⚠️ The on-device readers failed, so the online reader was used instead. Check every line below before saving.");
+   ocrDiagSet("Last read: online Tesseract · failures: "+failures.join("; "));
    applyOCRResult(r2.data.text,fileName,r2.data.confidence,"Tesseract (online)");
   }catch(e2){
+   failures.push("online Tesseract: "+((e2&&e2.message)||"unknown error"));
+   /* Last resort before manual entry: the cloud reader, if set up. */
+   if(textractConfigured()){
+    var tx2=await tryTextract(dataUrl,fileName,"all on-phone readers failed");
+    if(tx2){showSkipOcr(false);return}
+   }
    showSkipOcr(false);
-   manualReceiptRows("⚠️ <b>Couldn’t read this receipt automatically.</b> ("+esc((e2&&e2.message)||"reader failed")+") The photo is shown above — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
+   ocrDiagSet("All readers failed: "+failures.join("; "));
+   manualReceiptRows("⚠️ <b>Couldn’t read this receipt automatically.</b> ("+esc(failures.join("; ")) +") The photo is shown above — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
   }
  }
 }
+/* ---- Textract cloud fallback (v6) — ready, but OFF until you add a key ----
+   AWS Textract AnalyzeExpense is purpose-built for receipts: it
+   returns vendor, date, total and line items as named fields, for
+   $0.01 a page, no monthly fee. This app NEVER calls AWS on its own:
+   it only runs when the on-phone reads looked wrong AND a key has
+   been saved in the settings card above. No key is in this file or
+   the repo — the key lives in localStorage on this phone only.
+   The call is signed with SigV4 (AWS's own signing scheme) and sent
+   through Capacitor's native HTTP when available, so the WebView's
+   CORS rules don't block it. The live call has NOT been tested — no
+   key exists to test it with — but the signing is tested against
+   AWS's published SigV4 example and the response parsing against a
+   sample AnalyzeExpense response (see the test harness). */
+function getTextractSettings(){
+ try{var s=JSON.parse(localStorage.getItem("groceronTextract")||"null");return s||{}}catch(e){return{}}}
+function textractConfigured(){
+ var s=getTextractSettings();
+ return !!(s&&s.keyId&&s.secret&&s.region)}
+function renderTxStatus(){
+ var el=$("txStatus");if(!el)return;
+ var s=getTextractSettings();
+ if(textractConfigured())el.textContent="Textract is ON for this phone — region "+s.region+", key "+String(s.keyId).slice(0,4)+"…"+String(s.keyId).slice(-4)+". It only runs when the on-phone read looks wrong, at about $0.01 a receipt.";
+ else el.textContent="Textract is off — no key saved. Add your AWS key above to enable the cloud fallback."}
+function textractSave(){
+ var region=($("txRegion").value||"us-east-1").trim();
+ var keyId=($("txKeyId").value||"").trim();
+ var secret=($("txSecret").value||"").trim();
+ if(!keyId||!secret){renderTxStatus();var el=$("txStatus");if(el)el.textContent="Enter both the access key ID and the secret to turn Textract on.";return}
+ try{localStorage.setItem("groceronTextract",JSON.stringify({region:region,keyId:keyId,secret:secret}))}catch(e){}
+ $("txSecret").value="";
+ renderTxStatus();
+}
+function textractClear(){
+ try{localStorage.removeItem("groceronTextract")}catch(e){}
+ var k=$("txKeyId");if(k)k.value="";var s=$("txSecret");if(s)s.value="";
+ renderTxStatus();
+}
+async function sha256Hex(str){
+ var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+ return Array.from(new Uint8Array(buf)).map(function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
+async function hmacSha256(key,msg){
+ var k=await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ var sig=await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(msg));
+ return new Uint8Array(sig)}
+async function sigV4SignTextract(opts){
+ /* Returns {url, headers} for a POST to Textract AnalyzeExpense.
+    Pure SigV4 — testable against AWS's published example. */
+ var region=opts.region, accessKey=opts.accessKey, secretKey=opts.secretKey;
+ var host="textract."+region+".amazonaws.com";
+ var amzDate=opts.amzDate, dateStamp=amzDate.slice(0,8);
+ var payload=opts.payload;
+ var payloadHash=await sha256Hex(payload);
+ var headers={
+  "Content-Type":"application/x-amz-json-1.1",
+  "X-Amz-Target":"Textract.AnalyzeExpense",
+  "X-Amz-Date":amzDate,
+  "Host":host};
+ var signedHeaders="content-type;host;x-amz-date;x-amz-target";
+ var canonicalHeaders="content-type:application/x-amz-json-1.1\nhost:"+host+"\nx-amz-date:"+amzDate+"\nx-amz-target:Textract.AnalyzeExpense\n";
+ var canonicalRequest=["POST","/","",canonicalHeaders,signedHeaders,payloadHash].join("\n");
+ var scope=dateStamp+"/"+region+"/textract/aws4_request";
+ var stringToSign=["AWS4-HMAC-SHA256",amzDate,scope,await sha256Hex(canonicalRequest)].join("\n");
+ var kDate=await hmacSha256(new TextEncoder().encode("AWS4"+secretKey),dateStamp);
+ var kRegion=await hmacSha256(kDate,region);
+ var kService=await hmacSha256(kRegion,"textract");
+ var kSigning=await hmacSha256(kService,"aws4_request");
+ var sigBytes=await hmacSha256(kSigning,stringToSign);
+ var signature=Array.from(sigBytes).map(function(b){return("0"+b.toString(16)).slice(-2)}).join("");
+ headers["Authorization"]="AWS4-HMAC-SHA256 Credential="+accessKey+"/"+scope+", SignedHeaders="+signedHeaders+", Signature="+signature;
+ return{url:"https://"+host+"/",headers:headers};
+}
+function parseTextractResponse(json){
+ /* AnalyzeExpense: ExpenseDocuments[0].SummaryFields (TOTAL,
+    VENDOR_NAME, INVOICE_RECEIPT_DATE, …) and LineItemGroups[].LineItems[]
+    (each an array of {Type:{Text:"ITEM"|"QUANTITY"|"UNIT_PRICE"|"PRICE"},
+    ValueDetection:{Text}}). Returns the same shape parseReceiptText
+    does, so it feeds the same correction screen. */
+ var doc=(json&&json.ExpenseDocuments&&json.ExpenseDocuments[0])||{};
+ var out={store:"",date:"",rows:[],total:null};
+ (doc.SummaryFields||[]).forEach(function(f){
+  var t=f.Type&&f.Type.Text, v=f.ValueDetection&&f.ValueDetection.Text;
+  if(!t||v==null)return;
+  if(t==="TOTAL"){var n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));if(isFinite(n))out.total=n}
+  else if(t==="VENDOR_NAME")out.store=v;
+  else if(t==="INVOICE_RECEIPT_DATE"){var iso=parseDateToISO(v);if(iso)out.date=iso}
+ });
+ (doc.LineItemGroups||[]).forEach(function(g){
+  (g.LineItems||[]).forEach(function(li){
+   var item={}, name="", qty=1, price=null;
+   (li.LineItemExpenseFields||[]).forEach(function(f){
+    var t=f.Type&&f.Type.Text, v=f.ValueDetection&&f.ValueDetection.Text;
+    if(!t||v==null)return;
+    if(t==="ITEM")name=v;
+    else if(t==="QUANTITY"){var q=parseFloat(v);if(isFinite(q))qty=q}
+    else if(t==="PRICE"){var p=parseFloat(String(v).replace(/[^0-9.\-]/g,""));if(isFinite(p))price=p}
+    else if(t==="UNIT_PRICE"){var u=parseFloat(String(v).replace(/[^0-9.\-]/g,""));if(isFinite(u))item.unit=u}
+   });
+   if(price==null&&item.unit!=null)price=item.unit*qty;
+   if(name&&price!=null)out.rows.push([name.toUpperCase(),qty,"",price,0]);
+  });
+ });
+ return out;
+}
+async function callTextract(dataUrl,fileName){
+ var s=getTextractSettings();
+ if(!textractConfigured())throw new Error("Textract is off — no key saved");
+ var prep=await preprocessImage(dataUrl,1400);
+ var payload=JSON.stringify({Document:{Bytes:stripDataPrefix(prep.dataUrl)}});
+ var now=new Date();
+ var amzDate=now.toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
+ var signed=await sigV4SignTextract({region:s.region,accessKey:s.keyId,secretKey:s.secret,payload:payload,amzDate:amzDate});
+ var body=null;
+ /* Native HTTP bypasses the WebView's CORS rules; fetch is the
+    fallback (it will usually be blocked by CORS on AWS endpoints). */
+ try{
+  var Http=null;
+  if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp)Http=window.Capacitor.Plugins.CapacitorHttp;
+  else if(window.Capacitor&&typeof window.Capacitor.registerPlugin==="function"){
+   try{Http=window.Capacitor.registerPlugin("CapacitorHttp")}catch(e){Http=null}
+  }
+  if(Http&&Http.request){
+   var r=await withTimeout(Http.request({url:signed.url,method:"POST",headers:signed.headers,data:payload}),60000,"Textract request");
+   body=typeof r.data==="string"?JSON.parse(r.data):r.data;
+  }else{
+   var resp=await withTimeout(fetch(signed.url,{method:"POST",headers:signed.headers,body:payload}),60000,"Textract request");
+   if(!resp.ok)throw new Error("Textract returned HTTP "+resp.status);
+   body=await resp.json();
+  }
+ }catch(e){throw new Error("Textract request failed: "+((e&&e.message)||"unknown error"))}
+ var parsed=parseTextractResponse(body);
+ if(!parsed.rows.length&&parsed.total==null)throw new Error("Textract returned no items and no total");
+ return parsed;
+}
+async function tryTextract(dataUrl,fileName,reason){
+ ocrStatus("The on-phone read looked wrong ("+esc(reason)+") — trying the cloud reader (Textract, about $0.01)…");
+ try{
+  var parsed=await callTextract(dataUrl,fileName);
+  var q=ocrQuality(parsed);
+  ocrDiagSet("Last read: Textract (cloud, ~$0.01) · "+q.rows+" items · "+(q.total!=null?"total "+money(q.total):"no total read")+".");
+  applyParsedResult(parsed,fileName,0,"Textract (cloud, ~$0.01)");
+  return true;
+ }catch(e){
+  ocrDiagSet("Textract also failed: "+((e&&e.message)||"unknown error"));
+  ocrStatus("⚠️ The cloud reader (Textract) didn’t work either ("+esc((e&&e.message)||"unknown error")+"). Type the items in below.");
+  return false;
+ }
+}
+$("testOcrBtn").onclick=function(){testMlKit()};
+$("txSaveBtn").onclick=function(){textractSave()};
+$("txClearBtn").onclick=function(){textractClear()};
+renderTxStatus();ocrDiagShow();
 $("skipOcrBtn").onclick=function(){
  showSkipOcr(false);
  manualReceiptRows("OCR skipped — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
 };
 function applyOCRResult(text,fileName,conf,engine){
- var parsed=parseReceiptText(text);
+ applyParsedResult(parseReceiptText(text),fileName,conf,engine);
+}
+function applyParsedResult(parsed,fileName,conf,engine){
  /* The date comes from the OCR text — never from a seeded default.
     If OCR didn't read a date, recDate stays empty and the total check
     makes no comparison (see updateTotalCheck). */
