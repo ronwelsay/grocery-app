@@ -1,0 +1,21 @@
+{
+  "name": "grocery-app",
+  "version": "1.0.0",
+  "description": "Grocery List app for Roni \u2014 Phase 1 suggested list + Phase 2 flyer deals",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "typescript": "^7.1.2"
+  }
+}
