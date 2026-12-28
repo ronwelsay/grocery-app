@@ -1,7 +1,7 @@
 {
   "name": "grocery-app",
   "version": "1.0.0",
-  "description": "Grocery List app for Roni \u2014 Phase 1 suggested list + Phase 2 flyer deals",
+  "description": "Groceron app for Roni \u2014 Phase 1 suggested list + Phase 2 flyer deals",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
