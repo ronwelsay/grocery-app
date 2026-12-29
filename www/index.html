@@ -79,7 +79,7 @@ td input[type=number]{width:64px;text-align:right}
 .zoomView{flex:1;overflow:hidden;touch-action:none;position:relative}
 .zoomView img{position:absolute;left:0;top:0;max-width:none;max-height:none;will-change:transform;transform-origin:0 0}</style></head><body>
 <div class="topblank" aria-hidden="true"></div>
-<div class="mock"><b>v7 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v8 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -187,13 +187,14 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge. Quantities are capped at 2× your usual amount and never grow with the time since your last update — a month away from the app never turns into a giant list.</p></div>
 </div></div></section>
-<footer>v7 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v8 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <div class="zoomOverlay" id="zoomOverlay" role="dialog" aria-label="Receipt photo, zoomed">
 <div class="zoomBar"><button onclick="zoomStep(1/1.25)" aria-label="Zoom out">−</button><button onclick="zoomStep(1.25)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
 <div class="zoomView" id="zoomView"><img id="zoomImg" alt="Receipt photo, zoomed"></div>
 </div>
 <script src="capacitor.js"></script>
+<script src="receipt-zone-parser.js"></script>
 <script>
 var $=function(id){return document.getElementById(id)};
 function money(n){return "$"+n.toFixed(2)}
@@ -753,7 +754,7 @@ function parseReceiptText(text){
          l.match(/\b\d{4}-\d{2}-\d{2}\b/)||l.match(/\b\d{1,2}\/\d{1,2}\/\d{4}\b/);
   if(dm){var iso=parseDateToISO(dm[0]);if(iso)date=iso}
  });
- var total=null;var rows=[];
+ var total=null,subtotal=null;var rows=[];
  lines.forEach(function(l){
   /* ARCP = a discount line for the item above it, e.g.
      "ARCP: 50.00% ($5.00) -2.50". It is NOT an item: subtract it from
@@ -770,6 +771,9 @@ function parseReceiptText(text){
   /* TOTAL is the total; SUBTOTAL is not — "SUBTOTAL 8.00" must never
      be read as the total (they differ once tax applies). */
   if(/^\s*TOTAL\b/i.test(l)){var tm=l.match(/-?\$?([\d,]+\.\d{2})\s*$/);if(tm)total=parseFloat(tm[1].replace(",",""));return}
+  /* SUBTOTAL is what the item lines add up to (TOTAL adds tax on top),
+     so capture it for the arithmetic check — it must not become an item. */
+  if(/^\s*SUBTOTAL\b/i.test(l)){var sm=l.match(/-?\$?([\d,]+\.\d{2})\s*$/);if(sm)subtotal=parseFloat(sm[1].replace(",",""));return}
   if(REC_SKIP.test(l))return;
   var m=l.match(/^(.*?)\s+(-?\$?[\d,]+\.\d{2})\s*$/);
   if(!m)return;
@@ -794,7 +798,33 @@ function parseReceiptText(text){
   var low=/[^A-Za-z0-9 \-\.,@%()\/']/.test(name)||name.split(" ").some(function(w){return w.length>14});
   rows.push([name.toUpperCase(),qty,"",price,low?1:0]);
  });
- return{store:store,date:date,rows:rows,total:total};
+ return{store:store,date:date,rows:rows,total:total,subtotal:subtotal};
+}
+/* ---- Zone parsing (v8, Fix 3) — Claude's receipt-zone-parser.js ----
+   The line parser above (parseReceiptText) treats every line with a
+   price as an item, so footer fragments like "SUBTC $1.00" become
+   items. The zone parser works on the OCR row strings instead: items
+   run from the department header / first product code to the first
+   fuzzy SUBTOTAL/TOTAL match, and nothing below that can become an
+   item. It also verifies itself (items sum to a printed figure).
+   parseReceiptWithZones runs the line parser first (store, date,
+   total, subtotal) and lets the zone parser replace the ROWS only
+   when it verifies — otherwise the line parser's rows stand. */
+function parseReceiptWithZones(text){
+ var parsed=parseReceiptText(text);
+ try{
+  if(typeof parseZones==="function"){
+   var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
+   var z=parseZones(lines);
+   if(z.verified){
+    parsed.rows=z.items.map(function(it){
+     return [String(it.name||"").toUpperCase(),it.qty||1,"",Math.round(it.cents)/100,0];
+    });
+    parsed.zoned=true;
+   }
+  }
+ }catch(e){/* zones are best-effort; fall back to the line parser */}
+ return parsed;
 }
 /* ---- Receipt OCR (v3 fix): why v2 got stuck at 0% ----
    Diagnosed Dec 28, 2026 from the bundled Tesseract.js v6 code and
@@ -821,14 +851,16 @@ function withTimeout(promise,ms,label){
  return Promise.race([promise,timeout]).then(function(v){clearTimeout(timer);return v},
   function(e){clearTimeout(timer);throw e});
 }
-/* ---- Preprocessing (v6): what the photo looks like before OCR ----
+/* ---- Preprocessing (v8, Fix 1): what the photo looks like before OCR ----
    A phone photo of a crumpled receipt is the hardest input any OCR
    gets: background around the paper, low contrast, creases. Before
    any reader sees it, the app now: (1) trims the margins to the
-   receipt paper itself, (2) converts to grayscale and boosts
-   contrast, (3) downscales to at most 1400 px on the long side —
-   ML Kit reads small print fine at that size, and a smaller image
-   also means a smaller payload through the native bridge.
+   receipt paper itself AT FULL RESOLUTION, (2) converts to grayscale
+   and boosts contrast, (3) caps the cropped paper at 3000 px on the
+   long side, JPEG quality 0.95. v7 did it the other way round —
+   downscale to 1400 px first, then trim — which left characters
+   ~7-8 px wide (ML Kit wants >=16x16 per character) and made the
+   trim useless on photos where background objects stretch the box.
    The full-resolution original is kept separately for the zoom
    viewer; OCR always works on this processed copy. */
 function loadImageEl(dataUrl){
@@ -870,38 +902,42 @@ function trimBBox(w,h,luma){
 }
 function canvasToJpeg(cv,q){return cv.toDataURL("image/jpeg",q||0.85)}
 async function preprocessImage(dataUrl,maxSide){
- maxSide=maxSide||1400;
+ maxSide=maxSide||3000;
  var img;
  try{img=await loadImageEl(dataUrl)}catch(e){return{dataUrl:dataUrl,width:0,height:0,trimmed:false}}
- var scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
- var w=Math.max(1,Math.round(img.naturalWidth*scale)), h=Math.max(1,Math.round(img.naturalHeight*scale));
+ var fw=img.naturalWidth, fh=img.naturalHeight;
+ /* Margin trim FIRST, on a small analysis copy of the FULL image:
+    the box is found at full resolution, so cropping first keeps the
+    characters at full size. */
+ var box=null, aw=0, ah=0;
+ try{
+  aw=Math.min(fw,400); ah=Math.round(fh*aw/fw);
+  var ac=document.createElement("canvas");ac.width=aw;ac.height=ah;
+  var actx=ac.getContext("2d",{willReadFrequently:true});
+  actx.drawImage(img,0,0,aw,ah);
+  var d=actx.getImageData(0,0,aw,ah).data, luma=new Array(aw*ah);
+  for(var i=0;i<aw*ah;i++)luma[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+  box=trimBBox(aw,ah,luma);
+ }catch(e){box=null}
+ var sx=0, sy=0, sw=fw, sh=fh, trimmed=false;
+ if(box){
+  sx=Math.round(box.x*fw/aw); sy=Math.round(box.y*fh/ah);
+  sw=Math.round(box.w*fw/aw); sh=Math.round(box.h*fh/ah);
+  trimmed=true;
+ }
+ /* Then cap the cropped paper at maxSide (3000 px) — one drawImage
+    does the crop and the downscale together. */
+ var scale=Math.min(1,maxSide/Math.max(sw,sh));
+ var w=Math.max(1,Math.round(sw*scale)), h=Math.max(1,Math.round(sh*scale));
  var cv=document.createElement("canvas");cv.width=w;cv.height=h;
  var ctx=cv.getContext("2d",{willReadFrequently:true});
  try{ctx.filter="grayscale(1) contrast(1.3) brightness(1.05)"}catch(e){}
- ctx.drawImage(img,0,0,w,h);
- /* Margin trim on a small analysis copy, then re-draw cropped. */
- var trimmed=false;
- try{
-  var aw=Math.min(w,400), ah=Math.round(h*aw/w);
-  var ac=document.createElement("canvas");ac.width=aw;ac.height=ah;
-  var actx=ac.getContext("2d",{willReadFrequently:true});
-  actx.drawImage(cv,0,0,aw,ah);
-  var d=actx.getImageData(0,0,aw,ah).data, luma=new Array(aw*ah);
-  for(var i=0;i<aw*ah;i++)luma[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
-  var box=trimBBox(aw,ah,luma);
-  if(box){
-   var sx=Math.round(box.x*w/aw), sy=Math.round(box.y*h/ah), sw=Math.round(box.w*w/aw), sh=Math.round(box.h*h/ah);
-   var cv2=document.createElement("canvas");cv2.width=sw;cv2.height=sh;
-   var ctx2=cv2.getContext("2d");
-   ctx2.drawImage(cv,sx,sy,sw,sh,0,0,sw,sh);
-   cv=cv2;w=sw;h=sh;trimmed=true;
-  }
- }catch(e){/* trim is best-effort; a failure keeps the untrimmed image */}
- return{dataUrl:canvasToJpeg(cv,0.82),width:w,height:h,trimmed:trimmed};
+ ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+ return{dataUrl:canvasToJpeg(cv,0.95),width:w,height:h,trimmed:trimmed};
 }
 function downscaleImage(dataUrl){
- /* Kept for the Tesseract path: same preprocessing, capped at 2000 px. */
- return preprocessImage(dataUrl,2000).then(function(p){return p.dataUrl},function(){return dataUrl});
+ /* Kept for the Tesseract path: same preprocessing, capped at 3000 px. */
+ return preprocessImage(dataUrl,3000).then(function(p){return p.dataUrl},function(){return dataUrl});
 }
 function splitImageSections(prep){
  /* A long receipt, split into 3 overlapping vertical sections so each
@@ -917,7 +953,7 @@ function splitImageSections(prep){
     var sy=Math.round(img.naturalHeight*topFrac), sh=Math.round(img.naturalHeight*hFrac);
     var cv=document.createElement("canvas");cv.width=img.naturalWidth;cv.height=sh;
     var ctx=cv.getContext("2d");ctx.drawImage(img,0,sy,img.naturalWidth,sh,0,0,img.naturalWidth,sh);
-    parts.push({dataUrl:canvasToJpeg(cv,0.82),topPx:sy,heightPx:sh});
+    parts.push({dataUrl:canvasToJpeg(cv,0.95),topPx:sy,heightPx:sh});
    }
    resolve(parts);
   },function(){resolve([])});
@@ -1112,12 +1148,17 @@ function mlKitElementsToRows(blocks,topOffsetPx){
  })});
  els=els.filter(function(e){return e.text&&String(e.text).trim()});
  els.sort(function(a,b){return (a.top+a.height/2)-(b.top+b.height/2)});
+ /* Row tolerance (v8, Fix 3): about half the median word height, not
+    a fixed 10 px — at the old 1400 px scale, rows are only ~11 px
+    apart, so a 10 px floor let neighbouring rows merge. */
+ var hs=els.map(function(e){return e.height}).sort(function(a,b){return a-b});
+ var medH=hs.length?hs[Math.floor(hs.length/2)]:12;
  var rows=[];
  els.forEach(function(el){
   var cy=el.top+el.height/2, row=null;
   for(var i=0;i<rows.length;i++){
    var r=rows[i], rcy=r.top+r.height/2;
-   if(Math.abs(rcy-cy)<Math.max(10,r.height*0.6,el.height*0.6)){row=r;break}
+   if(Math.abs(rcy-cy)<Math.max(medH*0.5,r.height*0.6,el.height*0.6)){row=r;break}
   }
   if(!row){row={top:el.top,height:el.height,els:[]};rows.push(row)}
   row.els.push(el);
@@ -1147,17 +1188,52 @@ function mlKitTextFromBlocks(blocks,topOffsetPx){
  if(rows.length)return rows.join("\n");
  return mlKitLinesToText(blocks);
 }
+function dedupeMlKitElements(blocks){
+ /* v8, Fix 1: sections overlap by ~12%, so a word on a boundary is
+    read twice with nearly identical boxes. Drop the later copy when
+    another element has the same text within a few px — same text at
+    the same spot is the same word, not two words. (v7's comment
+    claimed the merge deduped; it never did.) */
+ var els=[];
+ (blocks||[]).forEach(function(b){(b.lines||[]).forEach(function(l){
+  (l.elements||[]).forEach(function(el){
+   var bb=el.boundingBox||l.boundingBox||{left:0,top:0,width:0,height:12};
+   els.push({el:el,left:bb.left||0,top:bb.top||0});
+  });
+  if(!(l.elements&&l.elements.length)&&l.text){
+   var bb2=l.boundingBox||{left:0,top:0,width:0,height:12};
+   els.push({el:{text:l.text,boundingBox:bb2},left:bb2.left||0,top:bb2.top||0});
+  }
+ })});
+ els=els.filter(function(e){return e.el.text&&String(e.el.text).trim()});
+ els.sort(function(a,b){return (a.top-b.top)||(a.left-b.left)});
+ var kept=[];
+ els.forEach(function(e){
+  var norm=String(e.el.text).toUpperCase().replace(/[^A-Z0-9]/g,"");
+  var dup=false;
+  for(var i=0;i<kept.length;i++){
+   var k=kept[i];
+   if(String(k.el.text).toUpperCase().replace(/[^A-Z0-9]/g,"")===norm&&
+      Math.abs(k.top-e.top)<=6&&Math.abs(k.left-e.left)<=8){dup=true;break}
+  }
+  if(!dup)kept.push(e);
+ });
+ return[{lines:[{elements:kept.map(function(e){return e.el})}]}];
+}
 function ocrQuality(parsed){
- /* Is this read good enough to show, or should we retry / fall back?
-    Good = at least 2 item rows, or 1 row whose lines add up to the
-    printed total. The Nov 21 receipt must come out as 2 rows totalling
-    $8.00; "1 item, $8.00, no date" is a poor read. */
+ /* v8, Fix 2: a read is good ONLY if the arithmetic checks out — the
+    item lines (discounts already subtracted) must add up to a printed
+    figure. Subtotal first (items sum to the subtotal; TOTAL adds tax),
+    else the total. v7 called any 2+ rows "good", so 3 junk rows
+    totalling $17 with no printed total counted as a good read. */
  var rows=parsed.rows||[];
  var sum=rows.reduce(function(s,r){return s+r[3]},0);
- var totalOk=parsed.total!=null&&Math.abs(sum-parsed.total)<0.01;
- return{rows:rows.length,sum:sum,total:parsed.total,totalOk:totalOk,
-  good:rows.length>=2||(rows.length===1&&totalOk),
-  why:rows.length===0?"no items found":(rows.length<2&&!totalOk?"only "+rows.length+" item"+(rows.length===1?"":"s")+" and the lines don't add up to the printed total":"ok")};
+ var printed=parsed.subtotal!=null?parsed.subtotal:parsed.total;
+ var printedOk=printed!=null&&Math.abs(sum-printed)<0.01;
+ return{rows:rows.length,sum:sum,total:parsed.total,subtotal:parsed.subtotal,
+  printed:printed,totalOk:printedOk,printedOk:printedOk,
+  good:rows.length>=1&&printedOk,
+  why:rows.length===0?"no items found":(printed==null?"no subtotal or total was read, so the lines can't be checked":(printedOk?"ok":"the lines add up to "+money(sum)+" but the receipt prints "+money(printed)))};
 }
 async function callMlKitOnImage(prep,fileName){
  /* One ML Kit read of one (preprocessed) image. File-path route
@@ -1198,11 +1274,11 @@ async function callMlKitOnImage(prep,fileName){
 }
 async function runMlKit(dataUrl,fileName){
  ocrStatus("Preparing the photo for the on-device reader (ML Kit)… <b>"+esc(fileName)+"</b> — native, nothing uploaded…");
- var prep=await preprocessImage(dataUrl,1400);
+ var prep=await preprocessImage(dataUrl,3000);
  ocrStatus("Reading the receipt with the on-device reader (ML Kit)… <b>"+esc(fileName)+"</b> — native, nothing uploaded…");
  var first=await callMlKitOnImage(prep,fileName);
  var text=mlKitTextFromBlocks(first.blocks);
- var parsed=parseReceiptText(text);
+ var parsed=parseReceiptWithZones(text);
  var q=ocrQuality(parsed);
  if(q.good)return{text:text,confidence:mlKitAvgConfidence(first.blocks),route:first.route,sectionsUsed:false,quality:q};
  /* Poor read — a long receipt read as one photo is the hardest case.
@@ -1225,8 +1301,8 @@ async function runMlKit(dataUrl,fileName){
   }catch(e){/* one bad section must not kill the retry */}
  }
  if(allBlocks.length){
-  var text2=mlKitTextFromBlocks(allBlocks);
-  var parsed2=parseReceiptText(text2);
+  var text2=mlKitTextFromBlocks(dedupeMlKitElements(allBlocks));
+  var parsed2=parseReceiptWithZones(text2);
   var q2=ocrQuality(parsed2);
   if(q2.rows>q.rows||(q2.totalOk&&!q.totalOk))return{text:text2,confidence:confN?Math.round(confSum/confN):0,route:first.route,sectionsUsed:true,quality:q2};
   return{text:text,confidence:mlKitAvgConfidence(first.blocks),route:first.route,sectionsUsed:false,quality:q};
@@ -1240,15 +1316,37 @@ async function runOCR(dataUrl,fileName){
  showSkipOcr(true);
  ocrStatus("Preparing the photo…");
  var failures=[];
+ /* v8, Fix 2: a read that doesn't verify is NOT shown as the answer —
+    it is noted as the best so far and the chain moves to the next
+    engine (ML Kit -> Tesseract -> Textract). Only when nothing
+    verifies is the best read shown, marked "unverified". */
+ var best=null;
+ function noteBest(parsed,engine,conf){
+  var n=(parsed.rows||[]).length;
+  if(!best||n>best.rows)best={parsed:parsed,engine:engine,conf:conf,rows:n};
+ }
+ function applyBestUnverified(){
+  if(!best)return false;
+  showSkipOcr(false);
+  applyParsedResult(best.parsed,fileName,best.conf,best.engine,true);
+  return true;
+ }
  /* Primary: native ML Kit. Any failure is recorded (not swallowed)
     and shown on the diagnostics line, which the result never
     overwrites. */
  try{
   var ml=await runMlKit(dataUrl,fileName);
-  showSkipOcr(false);
-  ocrDiagSet("Last read: ML Kit ("+ml.route+" route"+(ml.sectionsUsed?", sections":"")+") · "+ml.quality.rows+" items · "+(ml.quality.total!=null?"total "+money(ml.quality.total):"no total read")+".");
-  applyOCRResult(ml.text,fileName,ml.confidence,"ML Kit"+(ml.sectionsUsed?" (sections)":""));
-  return;
+  var mlParsed=parseReceiptWithZones(ml.text);
+  var mlQ=ocrQuality(mlParsed);
+  ocrDiagSet("Last read: ML Kit ("+ml.route+" route"+(ml.sectionsUsed?", sections":"")+") · "+mlQ.rows+" items · "+(mlQ.total!=null?"total "+money(mlQ.total):"no total read")+(mlQ.good?" · verified":" · unverified")+".");
+  if(mlQ.good){
+   showSkipOcr(false);
+   applyParsedResult(mlParsed,fileName,ml.confidence,"ML Kit"+(ml.sectionsUsed?" (sections)":""));
+   return;
+  }
+  noteBest(mlParsed,"ML Kit"+(ml.sectionsUsed?" (sections)":""),ml.confidence);
+  failures.push("ML Kit read didn't add up ("+mlQ.why+")");
+  ocrStatus("⚠️ The on-device reader (ML Kit) read "+mlQ.rows+" items but the lines don't add up ("+esc(mlQ.why)+") — trying the built-in reader…");
  }catch(eMl){
   var mMl=(eMl&&eMl.message)||"unavailable";
   failures.push("ML Kit: "+mMl);
@@ -1266,16 +1364,18 @@ async function runOCR(dataUrl,fileName){
    45000,"On-device reader");
   var res=await withTimeout(worker.recognize(small),60000,"On-device reading");
   await worker.terminate();worker=null;
-  showSkipOcr(false);
-  var pT=parseReceiptText(res.data.text), qT=ocrQuality(pT);
-  ocrDiagSet("Last read: built-in Tesseract · "+qT.rows+" items · "+(qT.total!=null?"total "+money(qT.total):"no total read")+". (ML Kit failed: "+failures.join("; ")+")");
-  if(qT.good){applyOCRResult(res.data.text,fileName,res.data.confidence,"Tesseract");return}
+  var pT=parseReceiptWithZones(res.data.text), qT=ocrQuality(pT);
+  ocrDiagSet("Last read: built-in Tesseract · "+qT.rows+" items · "+(qT.total!=null?"total "+money(qT.total):"no total read")+(qT.good?" · verified":" · unverified")+". (ML Kit: "+failures.join("; ")+")");
+  if(qT.good){showSkipOcr(false);applyParsedResult(pT,fileName,res.data.confidence,"Tesseract");return}
+  noteBest(pT,"Tesseract",res.data.confidence);
   /* Built-in read also looks wrong — Textract (if set up) gets a
      chance before the online reader. */
   if(textractConfigured()){
    var tx=await tryTextract(dataUrl,fileName,"built-in read looked wrong ("+qT.why+")");
    if(tx){showSkipOcr(false);return}
   }
+  showSkipOcr(false);
+  if(applyBestUnverified())return;
   applyOCRResult(res.data.text,fileName,res.data.confidence,"Tesseract");
  }catch(e1){
   try{if(worker){await worker.terminate()}}catch(e){}
@@ -1288,9 +1388,22 @@ async function runOCR(dataUrl,fileName){
    var w2=await withTimeout(Tesseract.createWorker("eng"),45000,"Online reader");
    var r2=await withTimeout(w2.recognize(small),60000,"Online reading");
    await w2.terminate();
+   var p2=parseReceiptWithZones(r2.data.text), q2=ocrQuality(p2);
+   ocrDiagSet("Last read: online Tesseract · "+q2.rows+" items · "+(q2.total!=null?"total "+money(q2.total):"no total read")+(q2.good?" · verified":" · unverified")+". Failures: "+failures.join("; "));
+   if(q2.good){
+    showSkipOcr(false);
+    ocrStatus("⚠️ The on-device readers failed, so the online reader was used instead. Check every line below before saving.");
+    applyParsedResult(p2,fileName,r2.data.confidence,"Tesseract (online)");
+    return;
+   }
+   noteBest(p2,"Tesseract (online)",r2.data.confidence);
+   ocrStatus("⚠️ The on-device readers failed, so the online reader was used instead. Its read is unverified — check every line below before saving.");
+   if(textractConfigured()){
+    var tx3=await tryTextract(dataUrl,fileName,"online read looked wrong ("+q2.why+")");
+    if(tx3){showSkipOcr(false);return}
+   }
    showSkipOcr(false);
-   ocrStatus("⚠️ The on-device readers failed, so the online reader was used instead. Check every line below before saving.");
-   ocrDiagSet("Last read: online Tesseract · failures: "+failures.join("; "));
+   if(applyBestUnverified())return;
    applyOCRResult(r2.data.text,fileName,r2.data.confidence,"Tesseract (online)");
   }catch(e2){
    failures.push("online Tesseract: "+((e2&&e2.message)||"unknown error"));
@@ -1299,6 +1412,7 @@ async function runOCR(dataUrl,fileName){
     var tx2=await tryTextract(dataUrl,fileName,"all on-phone readers failed");
     if(tx2){showSkipOcr(false);return}
    }
+   if(applyBestUnverified())return;
    showSkipOcr(false);
    ocrDiagSet("All readers failed: "+failures.join("; "));
    manualReceiptRows("⚠️ <b>Couldn’t read this receipt automatically.</b> ("+esc(failures.join("; ")) +") The photo is shown above — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
@@ -1411,7 +1525,7 @@ function parseTextractResponse(json){
 async function callTextract(dataUrl,fileName){
  var s=getTextractSettings();
  if(!textractConfigured())throw new Error("Textract is off — no key saved");
- var prep=await preprocessImage(dataUrl,1400);
+ var prep=await preprocessImage(dataUrl,3000);
  var payload=JSON.stringify({Document:{Bytes:stripDataPrefix(prep.dataUrl)}});
  var now=new Date();
  var amzDate=now.toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
@@ -1443,7 +1557,8 @@ async function tryTextract(dataUrl,fileName,reason){
  try{
   var parsed=await callTextract(dataUrl,fileName);
   var q=ocrQuality(parsed);
-  ocrDiagSet("Last read: Textract (cloud, ~$0.01) · "+q.rows+" items · "+(q.total!=null?"total "+money(q.total):"no total read")+".");
+  ocrDiagSet("Last read: Textract (cloud, ~$0.01) · "+q.rows+" items · "+(q.total!=null?"total "+money(q.total):"no total read")+(q.good?" · verified":" · unverified")+".");
+  if(!q.good)return false;
   applyParsedResult(parsed,fileName,0,"Textract (cloud, ~$0.01)");
   return true;
  }catch(e){
@@ -1460,10 +1575,10 @@ $("skipOcrBtn").onclick=function(){
  showSkipOcr(false);
  manualReceiptRows("OCR skipped — type the items in below (tap the ▾ arrow for your common items) and save when the total looks right.");
 };
-function applyOCRResult(text,fileName,conf,engine){
- applyParsedResult(parseReceiptText(text),fileName,conf,engine);
+function applyOCRResult(text,fileName,conf,engine,unverified){
+ applyParsedResult(parseReceiptWithZones(text),fileName,conf,engine,unverified);
 }
-function applyParsedResult(parsed,fileName,conf,engine){
+function applyParsedResult(parsed,fileName,conf,engine,unverified){
  /* The date comes from the OCR text — never from a seeded default.
     If OCR didn't read a date, recDate stays empty and the total check
     makes no comparison (see updateTotalCheck). */
@@ -1478,6 +1593,7 @@ function applyParsedResult(parsed,fileName,conf,engine){
  var t=rec.reduce(function(s,r){return s+r[3]},0);
  var msg="✓ Read <b>"+esc(fileName)+"</b>"+(engine?" with "+esc(engine):"")+(parsed.store?" · "+esc(parsed.store):"")+(recDate?" · "+esc(fmtDay(recDate)):" · <b>date not read — please set it above</b>")+" — "+rec.length+" items, total "+money(t)+(parsed.total!=null?" (receipt prints "+money(parsed.total)+")":"")+". <b>Check every line below and correct it before saving</b> — OCR makes mistakes, and nothing is saved until you tap Save.";
  if(parsed.total!=null&&Math.abs(t-parsed.total)>0.01)msg+=" ⚠️ The lines add up to "+money(t)+" but the receipt prints "+money(parsed.total)+" — check the highlighted rows.";
+ if(unverified)msg+=" ⚠️ <b>This read is unverified</b> — the lines don't add up to the printed subtotal/total, so check every line before saving.";
  ocrStatus(msg);
 }
 function handleReceiptFile(input){
