@@ -79,7 +79,7 @@ td input[type=number]{width:64px;text-align:right}
 .zoomView{flex:1;overflow:hidden;touch-action:none;position:relative}
 .zoomView img{position:absolute;left:0;top:0;max-width:none;max-height:none;will-change:transform;transform-origin:0 0}</style></head><body>
 <div class="topblank" aria-hidden="true"></div>
-<div class="mock"><b>v8 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v9 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -187,7 +187,7 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge. Quantities are capped at 2× your usual amount and never grow with the time since your last update — a month away from the app never turns into a giant list.</p></div>
 </div></div></section>
-<footer>v8 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v9 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <div class="zoomOverlay" id="zoomOverlay" role="dialog" aria-label="Receipt photo, zoomed">
 <div class="zoomBar"><button onclick="zoomStep(1/1.25)" aria-label="Zoom out">−</button><button onclick="zoomStep(1.25)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
@@ -716,6 +716,12 @@ function mergeSplitRows(lines){
      price, is one row, not two. */
   if(next&&!hasPriceAtEnd(l)&&(/^\d+\s*@/.test(next)||/^-?\$?[\d,]+\.\d{2}$/.test(next))){
    lines[i+1]=l+" "+next;continue}
+  /* v9: a weight/qty continuation, e.g. "1.055 kg @ $1.72/kg 1.81"
+     (or a misread fragment of it, "72/KG 1.81"), belongs to the name
+     above it — it is not a row of its own. Merge it back, even when
+     the name line already has no price. */
+  if(next&&/^\d/.test(next)&&/kg|\blb\b|@/i.test(next)&&hasPriceAtEnd(next)){
+   lines[i+1]=l+" "+next;continue}
   out.push(l);
  }
  return out;
@@ -732,6 +738,40 @@ function ocrStatus(t){var el=$("ocrStatus");if(el)el.innerHTML=t}
 /* Lines that are never items: headers, footers, payment, totals and
    summary lines. ARCP lines are handled separately (discounts). */
 var REC_SKIP=/^(SUBTOTAL|TOTAL|TAX|GST|PST|CHANGE|BALANCE|POINTS|SAVINGS|DIG STAMP|MEMBER PRICING|REDEEM|COUPON|CREDIT TN|CUSTOMER COPY|TRANS\.?\s*TYPE|ACCOUNT|CARD NUMBER|CARD TYPE|DATE\/?TIME|REF\.?\s*#|AUTH\s*#|NUMBER OF ITEMS|THANK YOU|VISIT US|LIKE US|SCAN THE CODE|WIN A|CLAIM YOUR|FREE BUTTER|OR\s+1,000,000|FULL CONTEST|CODE:)/i;
+/* ---- v9 parser helpers: discounts, tax lines, weight continuations ----
+   Dec 30, 2026 receipt (v8 read $14.05, should be $16.05): v8 missed
+   the NN PRPN PZ BSTRS $3.50 item, missed BOTH discounts (Member
+   Pricing -$0.50, DIGITAL COUPON -$1.00), misread BANANA as a
+   standalone "72/KG" row, and counted "=GST 5%" $0.10 as an item.
+   Root causes, all in the parser, not the engine: (1) REC_SKIP
+   skipped "Member Pricing" / "COUPON" lines WITHOUT applying them as
+   discounts — only ARCP lines were applied; (2) no rule ever skipped
+   a GST/tax line that doesn't start with GST ("G= GST 5% … 0.10");
+   (3) a weight line ("1.055 kg @ $1.72/kg 1.81") split from its name
+   became its own row. These helpers are shared by the line parser
+   below and by receipt-zone-parser.js — keep the two in sync. */
+var DISCOUNT_LABEL=/MEMBER PRICING|DIGITAL COUPON|ARCP|COUPON|DISCOUNT|MEMBER SAVINGS/i;
+function trailingAmount(l){var m=l.match(/(-?\$?[\d,]+\.\d{2})\s*$/);return m?parseFloat(m[1].replace(/[$,]/g,"")):null}
+function applyDiscountToPrev(rows,l){
+ var amt=trailingAmount(l);
+ if(amt==null||!rows.length)return false;
+ var disc=Math.abs(amt);
+ var label=DISCOUNT_LABEL.test(l)?l.replace(/-?\$?[\d,]+\.\d{2}\s*$/,"").trim():"discount";
+ rows[rows.length-1][3]=Math.max(0,rows[rows.length-1][3]-disc);
+ var note=(label?label+" ":"")+"\u2212$"+disc.toFixed(2);
+ rows[rows.length-1][2]=((rows[rows.length-1][2]?rows[rows.length-1][2]+" \u00b7 ":"")+note).trim();
+ return true}
+function isTaxOrFooterLine(l){
+ if(/^\s*G\s*=/.test(l))return true;
+ if(/\b(GST|PST|HST|TAX)\b/i.test(l))return true;
+ return false}
+function isWeightOnlyText(t){
+ var x=String(t||"").replace(/\d+(?:\.\d+)?\s*(?:kg|g|lb)\b/gi,"").replace(/[\d\.\s$\/@]/g,"").toUpperCase().trim();
+ return x===""||x==="KG"||x==="G"||x==="LB"||x==="KGS"}
+function tidyItemName(name){
+ return name.replace(/\s*@\s*\$?[\d.]+(?:\/(?:kg|lb))?/gi,"")
+  .replace(/\s*\d+(?:\.\d+)?\s*\/\s*(?:kg|lb)\b/gi,"")
+  .replace(/\s*\d+(?:\.\d+)?\s*(?:kg|g|lb)\b/gi,"").trim()}
 function parseReceiptText(text){
  var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
  /* OCR (ML Kit and Tesseract both) often splits one receipt row across
@@ -756,18 +796,16 @@ function parseReceiptText(text){
  });
  var total=null,subtotal=null;var rows=[];
  lines.forEach(function(l){
-  /* ARCP = a discount line for the item above it, e.g.
-     "ARCP: 50.00% ($5.00) -2.50". It is NOT an item: subtract it from
-     the previous row and note it there. */
-  var am=l.match(/ARCP/i);
-  if(am){
-   var dm2=l.match(/(-?\$?[\d,]+\.\d{2})\s*$/);
-   if(dm2&&rows.length){
-    var disc=Math.abs(parseFloat(dm2[1].replace(/[$,]/g,"")));
-    rows[rows.length-1][3]=Math.max(0,rows[rows.length-1][3]-disc);
-    rows[rows.length-1][2]=((rows[rows.length-1][2]?rows[rows.length-1][2]+" · ":"")+"50% off −$"+disc.toFixed(2)).trim();
-   }
-   return}
+  /* v9: a discount line for the item above it — ARCP ("ARCP:
+     50.00% ($5.00) -2.50"), Member Pricing (-$0.50) or DIGITAL
+     COUPON (-$1.00). It is NOT an item: subtract it from the
+     previous row and note it there. Any negative-price line is a
+     discount on the previous item, never a standalone item. */
+  if(DISCOUNT_LABEL.test(l)||/^-?\$?[\d,]+\.\d{2}\s*$/.test(l)&&trailingAmount(l)<0){
+   if(applyDiscountToPrev(rows,l))return}
+  /* v9: a tax line is never an item — including the No Frills form
+     "G= GST 5% 2.00 @ 5.000% 0.10", which does not start with GST. */
+  if(isTaxOrFooterLine(l))return
   /* TOTAL is the total; SUBTOTAL is not — "SUBTOTAL 8.00" must never
      be read as the total (they differ once tax applies). */
   if(/^\s*TOTAL\b/i.test(l)){var tm=l.match(/-?\$?([\d,]+\.\d{2})\s*$/);if(tm)total=parseFloat(tm[1].replace(",",""));return}
@@ -789,10 +827,11 @@ function parseReceiptText(text){
   /* "2 @ $5.50" inside the line is the quantity × unit price. */
   var qm2=raw.match(/(\d+)\s*@\s*\$?([\d.]+)/);
   if(qm2){qty=parseInt(qm2[1],10);raw=raw.replace(/(\d+)\s*@\s*\$?[\d.]+/,"").trim()}
-  var name=raw;
-  /* Tidy the name: drop the weight and "@ $x/kg" that OCR puts in it —
-     the price column already holds the line total, and qty holds the count. */
-  name=name.replace(/\s*\d+(?:\.\d+)?\s*(?:kg|g|lb)\b/gi,"").replace(/\s*@\s*\$?[\d.]+(?:\/(?:kg|lb))?/gi,"").trim();
+  /* v9: a weight-only line ("1.055 kg @ $1.72/kg", or its misread
+     fragment "72/KG") is the price line for the item above it, not a
+     row of its own — attach its price to the previous row. */
+  if(isWeightOnlyText(raw)&&rows.length){rows[rows.length-1][3]=price;return}
+  var name=tidyItemName(raw);
   if(name.length<2)return;
   if(/^\d+$/.test(name.replace(/[^0-9]/g,""))&&name.length<4)return;
   var low=/[^A-Za-z0-9 \-\.,@%()\/']/.test(name)||name.split(" ").some(function(w){return w.length>14});
@@ -1088,13 +1127,42 @@ function zoomInit(){
    failure is written to a persistent diagnostics line on this screen
    (and localStorage) that the result message never overwrites, so
    the next diagnosis has the actual error to work with. */
+/* ---- v9: ML Kit diagnostics are persistent, never overwritten ----
+   Dec 30, 2026 video: the screen said "ML Kit is available" AND
+   "Read … with Tesseract (online)" — with no ML Kit reason visible.
+   The call path itself was correct (registerPlugin, isSupported,
+   file-path route — checked against the plugin source), but the
+   diagnostics line was overwritten at every step: the ML Kit line
+   was replaced by the bundled-Tesseract line, then by the online
+   line, so the ML Kit outcome vanished. And an ML Kit read that
+   didn't verify arithmetically was discarded in favour of
+   Tesseract, with no record of why. v9 keeps a separate, persistent
+   ML Kit line (localStorage "groceronMlKitDiag") that every later
+   ocrDiagSet renders in front of the last-engine line, and records
+   every ML Kit attempt (route, rows, sum, why) in
+   window.__groceronMlAttempt. */
+var __mlKitDiagText="", __lastDiagText="";
+function ocrDiagRender(){
+ var el=$("ocrDiag");if(!el)return;
+ var parts=[];
+ if(__mlKitDiagText)parts.push("ML Kit: "+__mlKitDiagText);
+ if(__lastDiagText)parts.push(__lastDiagText);
+ el.textContent=parts.length?("Reader diagnostics: "+parts.join(" — ")):""}
+function ocrDiagSetMlKit(t){
+ __mlKitDiagText=t;
+ try{localStorage.setItem("groceronMlKitDiag",JSON.stringify({ts:new Date().toISOString(),text:t}))}catch(e){}
+ ocrDiagRender()}
 function ocrDiagSet(t){
+ __lastDiagText=t;
  try{localStorage.setItem("groceronOcrDiag",JSON.stringify({ts:new Date().toISOString(),text:t}))}catch(e){}
- var el=$("ocrDiag");if(el)el.textContent=t}
+ ocrDiagRender()}
 function ocrDiagShow(){
  var el=$("ocrDiag");if(!el)return;
  try{var d=JSON.parse(localStorage.getItem("groceronOcrDiag")||"null");
-  if(d&&d.text)el.textContent="Reader diagnostics: "+d.text}catch(e){}}
+  if(d&&d.text)__lastDiagText=d.text}catch(e){}
+ try{var m=JSON.parse(localStorage.getItem("groceronMlKitDiag")||"null");
+  if(m&&m.text)__mlKitDiagText=m.text}catch(e){}
+ ocrDiagRender()}
 function getFilesystem(){
  try{
   if(!window.Capacitor||typeof window.Capacitor.registerPlugin!=="function")return null;
@@ -1122,9 +1190,12 @@ async function testMlKit(){
   try{var v=await withTimeout(Ocr.getPluginVersion(),5000,"ML Kit version check");ver=(v&&v.version)||"?"}catch(e){ver="unknown ("+((e&&e.message)||"no version")+")"}
   sup=await withTimeout(Ocr.isSupported(),5000,"ML Kit support check");
   if(!sup||!sup.supported)throw new Error("ML Kit reports not supported on this device");
-  ocrDiagSet("✓ On-device reader (ML Kit) is available — plugin v"+ver+", supported on this device. If a receipt still falls back, the failure will be shown here with its reason.");
+  window.__groceronMlSupported=true;
+  ocrDiagSetMlKit("available — plugin v"+ver+", supported on this device. If a receipt still falls back, the failure will be shown here with its reason.");
+  ocrDiagSet("Last test: ML Kit available, plugin v"+ver+".");
  }catch(e){
-  ocrDiagSet("✗ On-device reader (ML Kit) did NOT work: "+((e&&e.message)||"unknown error")+" — receipts will fall back to the built-in reader. Tell Mate this exact message.");
+  window.__groceronMlSupported=false;
+  ocrDiagSetMlKit("did NOT work: "+((e&&e.message)||"unknown error")+" — receipts will fall back to the built-in reader. Tell Mate this exact message.");
  }
 }
 function mlKitElementsToRows(blocks,topOffsetPx){
@@ -1244,11 +1315,14 @@ async function callMlKitOnImage(prep,fileName){
     diagnostics line can say exactly what happened. */
  var Ocr=getMlKitOcr();
  if(!Ocr)throw new Error("ML Kit plugin not available (registerPlugin missing — is this the native app?)");
- if(window.__groceronMlSupported!==true){
-  var sup=await withTimeout(Ocr.isSupported(),5000,"ML Kit support check");
-  if(!sup||!sup.supported)throw new Error("ML Kit reports not supported on this device");
-  window.__groceronMlSupported=true;
- }
+ /* v9: re-check support on EVERY receipt read. The old code cached
+    "supported" forever after one success, so a later failure (or a
+    test-button success that never set the cache) left the receipt
+    path trusting a stale value. isSupported() is cheap; trust it
+    fresh, every time. */
+ var sup=await withTimeout(Ocr.isSupported(),5000,"ML Kit support check");
+ if(!sup||!sup.supported)throw new Error("ML Kit reports not supported on this device");
+ window.__groceronMlSupported=true;
  var lastErr=null, route="";
  var Fs=getFilesystem();
  if(Fs){
@@ -1258,12 +1332,20 @@ async function callMlKitOnImage(prep,fileName){
    if(!uri)throw new Error("Filesystem wrote the photo but returned no path");
    var res=await withTimeout(Ocr.recognizeText({path:uri,script:"latin"}),60000,"ML Kit reading");
    route="file";
+   if(!res.blocks||!res.blocks.length)throw new Error("ML Kit returned no text blocks (empty read) via the file route");
    return{blocks:res.blocks||[],route:route};
   }catch(e){lastErr=e}
  }
  try{
-  var res2=await withTimeout(Ocr.recognizeText({base64:prep.dataUrl,script:"latin"}),60000,"ML Kit reading (base64)");
+  /* v9: the base64 fallback used to send the FULL 3000 px image
+     through the WebView bridge — the giant-base64 case v6 warned
+     about. Downscale to 1400 px first, so the fallback payload is
+     small; the file route above still gets the full-resolution copy. */
+  var smallPrep=prep.dataUrl;
+  try{smallPrep=(await preprocessImage(prep.dataUrl,1400)).dataUrl}catch(e){}
+  var res2=await withTimeout(Ocr.recognizeText({base64:smallPrep,script:"latin"}),60000,"ML Kit reading (base64)");
   route="base64";
+  if(!res2.blocks||!res2.blocks.length)throw new Error("ML Kit returned no text blocks (empty read) via the base64 route");
   return{blocks:res2.blocks||[],route:route};
  }catch(e2){
   var why="ML Kit failed";
@@ -1321,9 +1403,23 @@ async function runOCR(dataUrl,fileName){
     engine (ML Kit -> Tesseract -> Textract). Only when nothing
     verifies is the best read shown, marked "unverified". */
  var best=null;
+ /* v9: score a candidate read by verification first, then by how
+    close its lines are to the printed subtotal/total — NOT by row
+    count. v8 picked the read with the most rows, so online
+    Tesseract's 5 junk rows ($14.05) beat a shorter, closer ML Kit
+    read, and the screen labelled the junk read as the answer. */
+ function scoreParsed(parsed){
+  var rows=parsed.rows||[];
+  if(!rows.length)return -1e9;
+  var sum=rows.reduce(function(s,r){return s+r[3]},0);
+  var printed=parsed.subtotal!=null?parsed.subtotal:parsed.total;
+  var q=ocrQuality(parsed);
+  var junk=rows.filter(function(r){return r[0].length<3||/^(SUBTC|SUBT|ITENS|CARD|GST|TOTAL)/i.test(r[0])}).length;
+  return (q.good?10000:0)-(printed!=null?Math.abs(sum-printed)*100:1000)+rows.length*10-junk*50;
+ }
  function noteBest(parsed,engine,conf){
-  var n=(parsed.rows||[]).length;
-  if(!best||n>best.rows)best={parsed:parsed,engine:engine,conf:conf,rows:n};
+  var sc=scoreParsed(parsed);
+  if(!best||sc>best.score)best={parsed:parsed,engine:engine,conf:conf,rows:(parsed.rows||[]).length,score:sc};
  }
  function applyBestUnverified(){
   if(!best)return false;
@@ -1338,6 +1434,13 @@ async function runOCR(dataUrl,fileName){
   var ml=await runMlKit(dataUrl,fileName);
   var mlParsed=parseReceiptWithZones(ml.text);
   var mlQ=ocrQuality(mlParsed);
+  /* v9: record the ML Kit attempt persistently — route, rows, sum,
+     and why it did or didn't verify — so the diagnostics line can
+     say exactly what ML Kit did on this receipt, even after the
+     fallbacks run. */
+  window.__groceronMlAttempt={route:ml.route,sections:!!ml.sectionsUsed,rows:mlQ.rows,sum:mlQ.sum,total:mlQ.total,good:mlQ.good,why:mlQ.why};
+  try{localStorage.setItem("groceronMlAttempt",JSON.stringify(window.__groceronMlAttempt))}catch(e){}
+  ocrDiagSetMlKit("tried first ("+ml.route+" route"+(ml.sectionsUsed?", sections":"")+") · "+mlQ.rows+" items, lines "+money(mlQ.sum)+(mlQ.total!=null?", receipt prints "+money(mlQ.total):"")+(mlQ.good?" · verified":" · unverified ("+mlQ.why+")")+".");
   ocrDiagSet("Last read: ML Kit ("+ml.route+" route"+(ml.sectionsUsed?", sections":"")+") · "+mlQ.rows+" items · "+(mlQ.total!=null?"total "+money(mlQ.total):"no total read")+(mlQ.good?" · verified":" · unverified")+".");
   if(mlQ.good){
    showSkipOcr(false);
@@ -1350,7 +1453,10 @@ async function runOCR(dataUrl,fileName){
  }catch(eMl){
   var mMl=(eMl&&eMl.message)||"unavailable";
   failures.push("ML Kit: "+mMl);
-  ocrDiagSet("ML Kit didn’t work: "+mMl+" — fell back to the built-in reader. (Tap “Test the on-device reader” above and tell Mate this exact message.)");
+  window.__groceronMlAttempt={route:null,sections:false,rows:0,sum:0,total:null,good:false,why:mMl};
+  try{localStorage.setItem("groceronMlAttempt",JSON.stringify(window.__groceronMlAttempt))}catch(e){}
+  ocrDiagSetMlKit("didn't work on this receipt: "+mMl+" — fell back to the built-in reader. (Tap “Test the on-device reader” above and tell Mate this exact message.)");
+  ocrDiagSet("ML Kit didn’t work: "+mMl+" — fell back to the built-in reader.");
   ocrStatus("⚠️ The on-device reader (ML Kit) didn’t work ("+esc(mMl)+") — trying the built-in reader…");
  }
  var small;
