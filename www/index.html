@@ -102,7 +102,7 @@ td input[type=number]{width:64px;text-align:right}
 .zoomView{flex:1;overflow:hidden;touch-action:none;position:relative}
 .zoomView img{position:absolute;left:0;top:0;max-width:none;max-height:none;will-change:transform;transform-origin:0 0}</style></head><body>
 <div class="topblank" aria-hidden="true"></div>
-<div class="mock"><b>v11 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v12 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -139,7 +139,7 @@ td input[type=number]{width:64px;text-align:right}
 <main>
 <section class="panel on" id="p-run">
 <h1>Next run — suggested list</h1>
-<p class="lede">A <b>guesstimate</b> from your buying history, not a final list. Last shop <b>Sunday, Dec 27</b> at No Frills Michael’s #39 ($49.03) — you shop about every 3 days, so this is pitched at a <b>Wednesday, Dec 30</b> run. Edit, remove, or tick off as you go. The app can’t see your fridge.</p>
+<p class="lede" id="runLede">A <b>guesstimate</b> from your buying history, not a final list. Last shop <b>Sunday, Dec 27</b> at No Frills Michael’s #39 ($49.03) — you shop about every 3 days, so this is pitched at a <b>Wednesday, Dec 30</b> run. Edit, remove, or tick off as you go. The app can’t see your fridge.</p>
 <div class="note" id="gapNote" style="display:none"></div>
 <div class="kpis">
 <div class="kpi"><b id="kCount">9 items</b><span>suggested</span></div>
@@ -155,8 +155,8 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small">Quick add from your usuals:</p><div class="chips" id="quick"></div></div>
 <div>
 <div class="warn"><h3>🔥 Hot must-buys this week</h3><p class="small" style="color:inherit">Live Flipp prices for <span class="postalDisplay">your postal code</span>. A hot must-buy is on your list and below your usual price — it also appears under Deals. Deals refresh when you open the app.</p><div id="hotBox"></div></div>
-<div class="card" style="margin-top:14px"><h3>Not suggested — bought Dec 27</h3>
-<p class="small">Lean ground beef 2 @ $10.88 · English cucumber 3-pack $4.99 · broccoli crowns 0.210 kg · carrots 0.365 kg · Goldfish Trio · Post Cranberry · Iogo vanilla · No Name Singles · Double Choc Muffins.</p>
+<div class="card" style="margin-top:14px" id="notSuggestedCard"><h3 id="notSuggestedTitle">Not suggested — bought Dec 27</h3>
+<p class="small" id="notSuggestedBody">Lean ground beef 2 @ $10.88 · English cucumber 3-pack $4.99 · broccoli crowns 0.210 kg · carrots 0.365 kg · Goldfish Trio · Post Cranberry · Iogo vanilla · No Name Singles · Double Choc Muffins.</p>
 <p class="small">Beef, cucumber and carrots are still watched under <b>Deals</b> — Phase 2 ignores the stock guess. <button class="rm" onclick="go('deals')">See the live deals →</button></p></div>
 <div class="note" style="margin-top:14px"><h3>Receipt offer (manual note)</h3><p class="small" style="color:inherit">Dec 27 receipt: <b>1,250 pts on PC Blue Menu Sparkling Water</b> (12 × 355 mL) — unlock in the PC Optimum app. No live PC Optimum offers in this app: there’s no official API, so receipt-printed offers are shown as notes like this.</p></div>
 </div></div></section>
@@ -212,6 +212,7 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small" id="recMeta">No receipt loaded yet.</p>
 <table class="rectable"><thead><tr><th>Item as read</th><th>Qty</th><th>Note</th><th style="text-align:right">Price $</th><th></th></tr></thead>
 <tbody id="recRows"></tbody></table>
+<p class="small" id="recSumLine" style="margin-top:10px;font-weight:700">Total of items above: —</p>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="addRecRowBtn" onclick="addRecRow()">＋ Add item</button><span class="small">Delete a row with ✕ — the total updates. Added rows get the same name dropdown, qty and price.</span></div></div>
 </div></section>
 
@@ -221,10 +222,10 @@ td input[type=number]{width:64px;text-align:right}
 <div class="kpis">
 <div class="kpi"><b>381 trips</b><span>Jan 9, 2024 – Dec 27, 2026</span></div>
 <div class="kpi"><b>$10,295.92</b><span>$27.02 / trip · $66.00 / week</span></div>
-<div class="kpi"><b>25 receipts</b><span>Jun 4 – Dec 27, 2026 · $825.89</span></div>
+<div class="kpi"><b id="kpiReceiptCount">25 receipts</b><span id="kpiReceiptRange">Jun 4 – Dec 27, 2026 · $825.89</span></div>
 <div class="kpi"><b>43 items</b><span>general repeat-buy items</span></div></div>
 <div class="grid" style="margin-top:16px">
-<div class="card"><h3>Core repeat buys (3+ receipts)</h3><table><thead><tr><th>Item</th><th>Receipts</th><th>Your usual price</th></tr></thead><tbody id="usualRows"></tbody></table></div>
+<div class="card"><h3>Core repeat buys (3+ receipts)</h3><table><thead><tr><th>Item</th><th>Receipts</th><th>Last bought</th><th>Your usual price</th></tr></thead><tbody id="usualRows"></tbody></table></div>
 <div>
 <div class="card"><h3>Where you shop</h3><table><tbody>
 <tr><td><b>1 · No Frills</b> Michael’s #39</td><td>182 trips · $6,143.88</td></tr>
@@ -235,7 +236,7 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge. Quantities are capped at 2× your usual amount and never grow with the time since your last update — a month away from the app never turns into a giant list.</p></div>
 </div></div></section>
-<footer>v11 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v12 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <div class="zoomOverlay" id="zoomOverlay" role="dialog" aria-label="Receipt photo, zoomed">
 <div class="zoomBar"><button onclick="zoomStep(1/1.25)" aria-label="Zoom out">−</button><button onclick="zoomStep(1.25)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
@@ -256,15 +257,15 @@ function fmtDay(iso){
   return new Date(iso).toLocaleDateString("en-CA",{month:"short",day:"numeric",timeZone:"America/Toronto"})}catch(e){return (iso||"").slice(0,10)}}
 function fmtDateTime(iso){try{return new Date(iso).toLocaleString("en-CA",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Toronto"})}catch(e){return iso||""}}
 var items=[
-{key:"banana",name:"Banana",why:"Last bought Dec 24 · 15 receipts · usually every 3–4 days",qty:1,uq:1,unit:"~1 kg",usual:1.72,usualLabel:"$1.72/kg"},
-{key:"yogurt",name:"0% Plain yogurt (No Name, 750 g)",why:"Last bought Dec 21 · 8 receipts · $3.47–$3.69",qty:1,uq:1,unit:"tub",usual:3.69,usualLabel:"$3.69"},
-{key:"nv",name:"Nature Valley Protein Almond bars",why:"Last bought Dec 12 · 8 receipts · usually 2–3 at a time",qty:2,uq:3,unit:"packs",usual:3.00,usualLabel:"$3.00 ea"},
-{key:"casa",name:"Casa Di Mama 3-Meat Pizza",why:"Last bought Dec 21 · 4 receipts · always $3.47",qty:1,uq:1,unit:"pizza",usual:3.47,usualLabel:"$3.47"},
-{key:"chicken",name:"Ground chicken",why:"Last bought Dec 9 · 4 receipts · always $4.00",qty:2,uq:2,unit:"packs",usual:4.00,usualLabel:"$4.00 ea"},
-{key:"mccain",name:"McCain Shoestring Fries 800 g",why:"Last bought Dec 24 · 4 receipts · $2.00–$2.25",qty:1,uq:1,unit:"bag",usual:2.25,usualLabel:"$2.25"},
-{name:"Grape tomatoes",why:"Last bought Dec 21 · 4 receipts · usually $6.99",qty:1,uq:1,unit:"pack",usual:6.99,usualLabel:"$6.99"},
-{name:"Tina’s Red Hot Beef Burrito",why:"Last bought Dec 6 · 4 receipts · 19 bought so far",qty:4,uq:4,unit:"burritos",usual:1.05,usualLabel:"~$1.05 ea mean"},
-{name:"No Name Eggs, white large",why:"Last bought Dec 24 · 2 receipts · $10.35 both times",qty:1,uq:1,unit:"carton",usual:10.35,usualLabel:"$10.35"}];
+{key:"banana",name:"Banana",why:"Last bought Dec 24 · 15 receipts · usually every 3–4 days",last:"2026-12-24",qty:1,uq:1,unit:"~1 kg",usual:1.72,usualLabel:"$1.72/kg"},
+{key:"yogurt",name:"0% Plain yogurt (No Name, 750 g)",why:"Last bought Dec 21 · 8 receipts · $3.47–$3.69",last:"2026-12-21",qty:1,uq:1,unit:"tub",usual:3.69,usualLabel:"$3.69"},
+{key:"nv",name:"Nature Valley Protein Almond bars",why:"Last bought Dec 12 · 8 receipts · usually 2–3 at a time",last:"2026-12-12",qty:2,uq:3,unit:"packs",usual:3.00,usualLabel:"$3.00 ea"},
+{key:"casa",name:"Casa Di Mama 3-Meat Pizza",why:"Last bought Dec 21 · 4 receipts · always $3.47",last:"2026-12-21",qty:1,uq:1,unit:"pizza",usual:3.47,usualLabel:"$3.47"},
+{key:"chicken",name:"Ground chicken",why:"Last bought Dec 9 · 4 receipts · always $4.00",last:"2026-12-09",qty:2,uq:2,unit:"packs",usual:4.00,usualLabel:"$4.00 ea"},
+{key:"mccain",name:"McCain Shoestring Fries 800 g",why:"Last bought Dec 24 · 4 receipts · $2.00–$2.25",last:"2026-12-24",qty:1,uq:1,unit:"bag",usual:2.25,usualLabel:"$2.25"},
+{name:"Grape tomatoes",why:"Last bought Dec 21 · 4 receipts · usually $6.99",last:"2026-12-21",qty:1,uq:1,unit:"pack",usual:6.99,usualLabel:"$6.99"},
+{name:"Tina’s Red Hot Beef Burrito",why:"Last bought Dec 6 · 4 receipts · 19 bought so far",last:"2026-12-06",qty:4,uq:4,unit:"burritos",usual:1.05,usualLabel:"~$1.05 ea mean"},
+{name:"No Name Eggs, white large",why:"Last bought Dec 24 · 2 receipts · $10.35 both times",last:"2026-12-24",qty:1,uq:1,unit:"carton",usual:10.35,usualLabel:"$10.35"}];
 /* ---- Fix 4: long-run guard on the next-run list ----
    Quantities are NEVER scaled by the time since the last recorded run.
    Every suggestion is capped at 2x the usual quantity for that item
@@ -274,6 +275,9 @@ var items=[
    of inflating anything. */
 function capQty(it){var uq=it.uq||it.qty||1;return Math.max(1,2*uq)}
 function getLastReceiptDate(){
+ /* v12: the last shop lives in groceronHistory now; the old
+    groceronLastReceipt key is kept in sync as a fallback. */
+ try{var h=loadHistory();if(h&&h.lastShop&&h.lastShop.date)return h.lastShop.date}catch(e){}
  try{var d=localStorage.getItem("groceronLastReceipt");if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d))return d}catch(e){}
  return "2026-12-27"}
 function updateGapNote(){
@@ -284,10 +288,110 @@ function updateGapNote(){
   el.style.display="block";
   el.innerHTML="<b>It’s been "+days+" days since your last receipt was saved in the app ("+fmtDay(last)+").</b> This list is based on your usual pattern, not on that gap — you still shop, you just don’t always update the app. Quantities are capped at 2× your usual amount, so nothing balloons.";
  }else el.style.display="none"}
+/* ---- v12: saved receipts actually update the app ----
+   Before v12 the suggested list, the My Usuals table, the Next Run
+   lede and the "Not suggested" card were all hard-coded seeds, and
+   saving a receipt only appended to groceronReceipts in localStorage
+   and showed "Saved" — nothing on screen changed, so tapping Save
+   looked like it did nothing. History now lives in localStorage
+   ("groceronHistory"): the last shop (date, clean store, total, item
+   names), per-item stats (receipt count, last-bought date, usual
+   price label) seeded from the `usuals` table, and the receipt
+   totals (25 receipts, $825.89, Jun 4–Dec 27, 2026). Saving a
+   receipt updates all of it, persists it, and re-renders every tab.
+   Suggestion rule (the existing cadence: shop about every 3 days):
+   an item is suggested for the pitched run (last shop + 3 days) only
+   when more than 3 days have passed since it was last bought. So an
+   item bought on the last shop is not suggested for the very next
+   run, and the seeded list still renders 9 items on Dec 27 data
+   (every seeded last-bought date is 6+ days before Dec 30). */
+var SEED_LAST_SHOP={date:"2026-12-27",store:"No Frills Michael's #39",total:49.03,items:["Lean Ground Beef","English cucumber, 3-pack","Broccoli crowns","Carrot","Goldfish Cheddar Trio","Post Cranberry Almond Crunch","IOGO Creamy Vanilla","No Name Single Cheese","No Name Single Pepper","Double Chocolate Muffins"]};
+var SEED_RECEIPTS={count:25,total:825.89,first:"2026-06-04",last:"2026-12-27"};
+function fmtWeekday(iso){try{var m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return "";return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("en-CA",{weekday:"long"})}catch(e){return ""}}
+function addDaysISO(iso,n){var m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return iso;var d=new Date(+m[1],+m[2]-1,+m[3]);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function daysBetween(a,b){var ma=String(a||"").match(/^(\d{4})-(\d{2})-(\d{2})/),mb=String(b||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!ma||!mb)return 0;return Math.floor((new Date(+mb[1],+mb[2]-1,+mb[3])-new Date(+ma[1],+ma[2]-1,+ma[3]))/86400000)}
+function normName(s){return String(s||"").toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-z0-9% ]/g," ").replace(/\s+/g," ").trim()}
+function namesMatch(a,b){var x=normName(a),y=normName(b);if(!x||!y)return false;if(x===y)return true;return x.indexOf(y)>=0||y.indexOf(x)>=0}
+function seedHistory(){
+ var stats=[];
+ try{(typeof usuals!=="undefined"?usuals:[]).forEach(function(u){stats.push({name:u[0],count:u[1],priceLabel:u[2],lastBought:null})})}catch(e){}
+ /* Seed last-bought dates from the suggested list's own "Last bought"
+    notes, so My Usuals shows a date for the items it knows. */
+ try{items.forEach(function(it){if(!it.last)return;stats.forEach(function(st){if(!st.lastBought&&namesMatch(st.name,it.name))st.lastBought=it.last})})}catch(e){}
+ return {lastShop:JSON.parse(JSON.stringify(SEED_LAST_SHOP)),stats:stats,receipts:JSON.parse(JSON.stringify(SEED_RECEIPTS))};
+}
+function loadHistory(){
+ try{var h=JSON.parse(localStorage.getItem("groceronHistory")||"null");if(h&&h.lastShop&&h.stats&&h.receipts)return h}catch(e){}
+ return seedHistory();
+}
+function saveHistory(h){try{localStorage.setItem("groceronHistory",JSON.stringify(h))}catch(e){}}
+function getLastShop(){return loadHistory().lastShop}
+function getPitchedRunDate(){return addDaysISO(getLastShop().date,3)}
+function syncItemsFromHistory(){
+ /* A saved receipt's last-bought dates must survive a reload: on
+    every render, refresh each suggested item's `last` from history. */
+ try{var h=loadHistory();items.forEach(function(it){h.stats.forEach(function(st){if(st.lastBought&&namesMatch(st.name,it.name))it.last=st.lastBought})})}catch(e){}
+}
+function updateRunHeader(){
+ var h=loadHistory(),ls=h.lastShop,pitched=getPitchedRunDate();
+ var lede=$("runLede");
+ if(lede)lede.innerHTML="A <b>guesstimate</b> from your buying history, not a final list. Last shop <b>"+esc(fmtWeekday(ls.date))+", "+esc(fmtDay(ls.date))+"</b> at "+esc(ls.store)+" ("+money(ls.total)+") — you shop about every 3 days, so this is pitched at a <b>"+esc(fmtWeekday(pitched))+", "+esc(fmtDay(pitched))+"</b> run. Edit, remove, or tick off as you go. The app can’t see your fridge.";
+ var t=$("notSuggestedTitle");if(t)t.textContent="Not suggested — bought "+fmtDay(ls.date);
+ var b=$("notSuggestedBody");if(b)b.textContent=(ls.items||[]).join(" · ")+".";
+}
+function renderUsuals(){
+ var h=loadHistory();
+ var rows=h.stats.slice().sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name)});
+ var el=$("usualRows");
+ if(el)el.innerHTML=rows.map(function(u){return "<tr><td><b>"+esc(u.name)+"</b></td><td>"+u.count+"</td><td>"+(u.lastBought?esc(fmtDay(u.lastBought)):"—")+"</td><td>"+esc(u.priceLabel||"")+"</td></tr>"}).join("");
+ var kc=$("kpiReceiptCount");if(kc)kc.textContent=h.receipts.count+" receipts";
+ var kr=$("kpiReceiptRange");
+ if(kr)kr.textContent=fmtDay(h.receipts.first)+" – "+fmtDay(h.receipts.last)+", "+new Date(h.receipts.last+"T12:00:00").getFullYear()+" · "+money(h.receipts.total);
+}
+function updatePriceLabel(label,unitPrice){
+ /* A per-kg label ("$1.72/kg") can't be updated from a row total —
+    the row price is for the weighed amount, not per kg — so it is
+    left alone. A plain "$3.00" or a range "$3.47–$3.69" widens to
+    include a new unit price; complex labels (net after coupon,
+    "~$1.05 ea mean") are left alone. */
+ if(!label)return money(unitPrice);
+ if(/\/kg/i.test(label))return label;
+ if(/net|coupon|mean/i.test(label))return label;
+ var m=String(label).match(/\$([\d,]+\.\d{2})\s*[\u2013\u2014-]\s*\$([\d,]+\.\d{2})/);
+ if(m){var lo=Math.min(parseFloat(m[1]),unitPrice),hi=Math.max(parseFloat(m[2]),unitPrice);return lo===hi?money(lo):money(lo)+"–"+money(hi)}
+ var s=String(label).match(/\$([\d,]+\.\d{2})/);
+ if(s){var v=parseFloat(s[1]);if(Math.abs(v-unitPrice)<0.005)return label;var lo2=Math.min(v,unitPrice),hi2=Math.max(v,unitPrice);return money(lo2)+"–"+money(hi2)}
+ return label;
+}
+function applySavedReceiptToHistory(recRows,date,store,total){
+ var h=loadHistory();
+ try{var all=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");
+  var dup=all.some(function(r){return r.receiptDate===date&&r.store===store&&Math.abs((r.total||0)-total)<0.005});
+  if(dup)return {dup:true,h:h}}catch(e){}
+ recRows.forEach(function(r){
+  var name=r[0],qty=Math.max(1,r[1]||1),unitPrice=r[3]/qty;
+  var st=null;h.stats.forEach(function(s2){if(!st&&namesMatch(s2.name,name))st=s2});
+  if(st){st.count+=1;st.lastBought=date;st.priceLabel=updatePriceLabel(st.priceLabel,unitPrice)}
+  else h.stats.push({name:name,count:1,priceLabel:money(unitPrice),lastBought:date});
+  items.forEach(function(it){if(namesMatch(it.name,name))it.last=date});
+ });
+ h.lastShop={date:date,store:store,total:total,items:recRows.map(function(r){return r[0]})};
+ h.receipts.count+=1;h.receipts.total=Math.round((h.receipts.total+total)*100)/100;
+ if(!h.receipts.first||date<h.receipts.first)h.receipts.first=date;
+ if(!h.receipts.last||date>h.receipts.last)h.receipts.last=date;
+ saveHistory(h);
+ try{localStorage.setItem("groceronLastReceipt",date)}catch(e){}
+ return {dup:false,h:h};
+}
 function renderList(){
- updateGapNote();
+ syncItemsFromHistory();updateRunHeader();updateGapNote();
+ var pitched=getPitchedRunDate();
  var h="",est=0,hot=0,left=0;
  items.forEach(function(it,i){
+  /* v12: only suggest an item for the pitched run when more than 3
+     days have passed since it was last bought — an item bought on
+     the last shop is not suggested for the very next run. */
+  if(it.last&&daysBetween(it.last,pitched)<=3)return;
   if(it.qty>capQty(it))it.qty=capQty(it);
   if(!it.done){est+=it.qty*(it.deal?it.deal.price:it.usual);left++}
   if(it.deal)hot++;
@@ -742,6 +846,7 @@ var CLEAN_ITEM_MAP={
  "NN CHZ PZ BSTRS":"No Name Cheese Pizza Busters",
  "NN PPP & BCN PZ":"No Name Pepperoni & Bacon Pizza Busters",
  "NN PPRN PZ BSTRS":"No Name Pizza Busters (Pepperoni)",
+ "NN PRPN PZ BSTRS":"No Name Pizza Busters (Pepperoni)",
  "NN CREAM CHEESE":"No Name Cream Cheese",
  "PC PNUT DRY ROAS":"PC Dry Roasted Peanuts",
  "PC PNT RSTD UNSL":"PC Peanuts Roasted Unsalted",
@@ -871,7 +976,7 @@ function normStoreKey(s){
 var ITEM_ABBR={
  "DBL":"Double","CHOC":"Chocolate","MUFFINS":"Muffins","MUFFI":"Muffins","MUFF":"Muffin",
  "CINNM":"Cinnamon","CINN":"Cinnamon","SWIRL":"Swirl","LOAF":"Loaf","P/BUTTER":"Peanut Butter",
- "PPRN":"Pepperoni","PZ":"Pizza","BSTRS":"Busters","CHZ":"Cheese","GRND":"Ground",
+ "PPRN":"Pepperoni","PRPN":"Pepperoni","PZ":"Pizza","BSTRS":"Busters","CHZ":"Cheese","GRND":"Ground",
  "CHKN":"Chicken","CKN":"Chicken","CRMY":"Creamy","VANSTR":"Vanilla","ENG":"English",
  "CUKE":"Cucumber","BROCC":"Broccoli","CROWNS":"Crowns","ALMD":"Almond","PROT":"Protein",
  "NV":"Nature Valley","KLGS":"Kellogg's","GRNL":"Granola","VECT":"Vector","BRR":"Burrito",
@@ -961,6 +1066,7 @@ function cleanReceiptRows(rows){
    shown here. A new upload gets its date/store/items from OCR (or from
    Roni), and until then there is nothing to compare a total against. */
 var rec=[];
+var recPrintedTotal=null,recPrintedSubtotal=null;
 var recStoreRaw="";
 /* ---- Fix 3: total check against the CORRECT date ----
    Tangerine alerts are a lookup table keyed by date + store. The Dec 27
@@ -1047,6 +1153,18 @@ function renderRec(){
   +'<td><button type="button" class="delbtn" onclick="deleteRecRow('+i+')" aria-label="Delete this item">✕</button></td></tr>'}).join("");
  var t=rec.reduce(function(s,r){return s+r[3]},0);
  $("recTotal").textContent=rec.length?money(t):"—";
+ /* v12, item 1: a visible total at the bottom of the transcription
+    section — the plain sum of the items above, re-summed on every
+    render (edit / add / delete all go through renderRec), so it is
+    the check against the printed receipt total. */
+ var sumEl=$("recSumLine");
+ if(sumEl){
+  if(!rec.length)sumEl.textContent="Total of items above: —";
+  else{var txt="Total of items above: "+money(t);
+   var printed=recPrintedSubtotal!=null?recPrintedSubtotal:recPrintedTotal;
+   if(printed!=null)txt+=Math.abs(t-printed)<0.005?" · ✓ matches the receipt total":" · ⚠️ receipt prints "+money(printed)+" — check the rows above";
+   sumEl.textContent=txt;}
+ }
  var meta=$("recMeta");
  if(meta)meta.innerHTML=rec.length
   ?esc(recStore||"Receipt")+" · "+(recDate?esc(fmtDay(recDate)):"date not set")+" · "+rec.length+" item"+(rec.length===1?"":"s")+". <span class=\"badge\">LOW CONFIDENCE</span> rows are readings to verify."
@@ -1373,11 +1491,9 @@ function ocrLogger(m,fileName){
 function showSkipOcr(show){var b=$("skipOcrBtn");if(b)b.style.display=show?"inline-block":"none"}
 function manualReceiptRows(msg){
  ocrStatus(msg);
- recDate="";recStore="";recStoreRaw="";
- /* v11, item 3: no reader could read this receipt at all, so the
-    cloud reader surfaces here — and only here / on an unverified
-    read. Everywhere else it stays hidden. */
- setTxCardVisible(true,"No reader on this phone could read this receipt, so the cloud reader is shown here as a fallback. It only runs if you’ve added a key.");
+ recDate="";recStore="";recStoreRaw="";recPrintedTotal=null;recPrintedSubtotal=null;
+ /* v12, item 3: the cloud reader stays hidden even here. */
+ setTxCardVisible(false);
  rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0],["",1,"",0,0]];renderRec();
 }
 /* ---- Zoom (v6): explicit top-left model ----
@@ -1759,8 +1875,7 @@ async function runMlKit(dataUrl,fileName){
 }
 async function runOCR(dataUrl,fileName){
  currentReceiptDataUrl=dataUrl;
- /* v11, item 3: a new receipt starts with the cloud reader hidden;
-    it only surfaces if this read fails or comes back unverified. */
+ /* v12, item 3: the cloud reader stays hidden at all times. */
  setTxCardVisible(false);
  var img=$("recImg");if(img){img.src=dataUrl;img.style.display="block"}
  var zh=$("zoomHint");if(zh)zh.style.display="block"
@@ -1917,18 +2032,19 @@ function renderTxStatus(){
  var s=getTextractSettings();
  if(textractConfigured())el.textContent="Textract is ON for this phone — region "+s.region+", key "+String(s.keyId).slice(0,4)+"…"+String(s.keyId).slice(-4)+". It only runs when the on-phone read looks wrong, at about $0.01 a receipt.";
  else el.textContent="Textract is off — no key saved. Add your AWS key above to enable the cloud fallback."}
-/* ---- v11, item 3: the cloud reader is hidden by default ----
-   The Textract settings card used to sit on the Receipt screen all
-   the time ("off until you add a key"). It now stays hidden until
-   the other readers actually fail — an unverified read (see
-   applyParsedResult) or no read at all (see manualReceiptRows).
-   Textract itself is unchanged: still OFF, no key exists, nothing
-   is sent to AWS until a key is saved here. */
+/* ---- v12, item 3: the cloud reader is hidden at ALL times ----
+   v11 hid the Textract settings card by default and showed it when
+   the on-phone readers failed. Roni says he does not need it at the
+   moment, so it never surfaces now — not on an unverified read, not
+   when no reader could read the receipt, not anywhere else in the
+   Receipt tab. setTxCardVisible is kept (call sites unchanged) but
+   it always hides. The Textract code itself is untouched: still OFF,
+   no key exists, nothing is sent to AWS. */
 function setTxCardVisible(show,why){
  var el=$("txCard");if(!el)return;
- el.style.display=show?"block":"none";
+ el.style.display="none";
  var w=$("txWhy");
- if(w){w.style.display=show?"block":"none";w.textContent=show?(why||"The on-phone readers couldn’t read this receipt, so the cloud reader is shown here as a fallback."):""}
+ if(w){w.style.display="none";w.textContent=""}
 }
 function textractSave(){
  var region=($("txRegion").value||"us-east-1").trim();
@@ -2071,6 +2187,13 @@ function applyParsedResult(parsed,fileName,conf,engine,unverified){
     If OCR didn't read a date, recDate stays empty and the total check
     makes no comparison (see updateTotalCheck). */
  recDate=parsed.date?parseDateToISO(parsed.date):"";
+ /* v12: keep the printed subtotal AND total apart. The sum line
+    checks the rows against the subtotal (item lines sum to the
+    subtotal; the total adds tax, so comparing rows to the total
+    would always look $0.10 off on a taxed receipt). The SAVED
+    total, though, is what Roni actually paid — the printed total. */
+ recPrintedSubtotal=parsed.subtotal!=null?parsed.subtotal:null;
+ recPrintedTotal=parsed.total!=null?parsed.total:null;
  /* v11: store and item names are shown clean (My Usuals names);
     the raw readings are kept alongside (recStoreRaw / r[5]). */
  recStoreRaw=parsed.storeRaw||parsed.store||"";
@@ -2086,10 +2209,9 @@ function applyParsedResult(parsed,fileName,conf,engine,unverified){
  if(parsed.total!=null&&Math.abs(t-parsed.total)>0.01)msg+=" ⚠️ The lines add up to "+money(t)+" but the receipt prints "+money(parsed.total)+" — check the highlighted rows.";
  if(unverified){
   msg+=" ⚠️ <b>This read is unverified</b> — the lines don't add up to the printed subtotal/total, so check every line before saving.";
-  /* v11, item 3: an unverified read is exactly when the cloud
-     reader should surface — the on-phone readers didn't get it
-     right. It stays hidden on a good read. */
-  setTxCardVisible(true,"The on-phone readers couldn’t verify this receipt, so the cloud reader is shown here as a fallback. It only runs if you’ve added a key.");
+  /* v12, item 3: an unverified read used to surface the cloud
+     reader — it stays hidden now, at all times. */
+  setTxCardVisible(false);
  }
  ocrStatus(msg);
 }
@@ -2104,15 +2226,30 @@ $("file").onchange=function(){handleReceiptFile(this)};
 $("cameraFile").onchange=function(){handleReceiptFile(this)};
 $("saveRec").onclick=function(){
  if(!rec.length){$("saveMsg").textContent="Nothing to save yet — upload a receipt first.";return}
+ if(!recDate){$("saveMsg").textContent="Set the receipt date above before saving — without a date the app can't update last-bought dates or the next run.";return}
  /* v11: saving also teaches the mappings — every corrected name
     and the store name are learned for the next receipt. */
  rec.forEach(function(r){if(r[5])learnItemMapping(r[5],r[0])});
  if(recStoreRaw&&recStore)learnStoreMapping(recStoreRaw,recStore);
  rememberCommonItems(rec.map(function(r){return r[0]}));
- if(recDate){try{localStorage.setItem("groceronLastReceipt",recDate)}catch(e){}}
- try{var all=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");all.push({savedAt:new Date().toISOString(),receiptDate:recDate,store:recStore,storeRaw:recStoreRaw,items:rec.map(function(r){return{name:r[0],raw:r[5]||r[0],qty:r[1],price:r[3]}}),total:rec.reduce(function(s,r){return s+r[3]},0)});localStorage.setItem("groceronReceipts",JSON.stringify(all))}catch(e){}
- updateGapNote();
- $("saveMsg").textContent="✓ Saved on this phone — last-bought dates & usual prices updated locally. Not synced yet."};
+ var rowSum=rec.reduce(function(s,r){return s+r[3]},0);
+ /* The saved total is what was actually paid — the printed total
+    when the receipt had one ($16.05 on Dec 30, not the $15.95 row
+    sum, which is the pre-tax subtotal). Without a printed total,
+    the row sum is the best figure. */
+ var total=recPrintedTotal!=null?recPrintedTotal:rowSum;
+ var date=recDate||"",store=recStore||"";
+ /* v12, item 2: saving must actually update the app. First the
+    history (My Usuals counts / last-bought / prices, the last shop,
+    the receipt totals) — it refuses a receipt already saved, so
+    tapping Save twice can't double-count. Then the receipt itself,
+    then every tab re-renders from the new history. */
+ var applied=applySavedReceiptToHistory(rec,date,store,total);
+ if(applied.dup){$("saveMsg").textContent="⚠️ This receipt ("+esc(fmtDay(date)||"")+" · "+esc(store)+" · "+money(total)+") is already saved — nothing changed.";return}
+ try{var all=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");all.push({savedAt:new Date().toISOString(),receiptDate:date,store:store,storeRaw:recStoreRaw,items:rec.map(function(r){return{name:r[0],raw:r[5]||r[0],qty:r[1],price:r[3]}}),total:total});localStorage.setItem("groceronReceipts",JSON.stringify(all))}catch(e){}
+ renderUsuals();renderList();updateGapNote();
+ var pitched=getPitchedRunDate();
+ $("saveMsg").textContent="✓ Saved — My Usuals updated ("+rec.length+" items from "+(store||"this shop")+", "+fmtDay(date)+"), and Next Run is now pitched at "+fmtWeekday(pitched)+", "+fmtDay(pitched)+" from your "+fmtDay(date)+" shop ("+money(total)+"). Saved on this phone only — not synced yet."};
 var usuals=[["Banana",15,"$1.72/kg every time"],["Nature Valley Protein Almond",8,"$3.00"],["0% Plain yogurt",8,"$3.47–$3.69"],
 ["Broccoli crowns",7,"$6.59/kg every time"],["Carrot",6,"$4.39–$4.83/kg"],["Tina’s Beef Burrito",4,"$1.00–$1.25"],
 ["Ground chicken",4,"$4.00"],["Casa Di Mama Pizza",4,"$3.47"],["McCain Fries",4,"$2.00–$2.25"],["Grape tomatoes",4,"$5.99–$6.99"],
@@ -2120,7 +2257,7 @@ var usuals=[["Banana",15,"$1.72/kg every time"],["Nature Valley Protein Almond",
 ["Vector Strawberry Granola",3,"$6.29 − $3 coupon = $3.29 net"],["No Name Cheese Pizza Busters",3,"$3.50, often −$1 coupon"],
 ["No Name Cream Cheese",3,"$3.00"],["PC Dry Roasted Peanuts",3,"$5.00–$5.50"],["Yoplait Source 0% Plain",3,"$3.50"],
 ["No Name Pizza Sauce",3,"$1.00"],["Pillsbury Pizza Pops 3 Cheese",3,"$2.50"]];
-$("usualRows").innerHTML=usuals.map(function(u){return "<tr><td><b>"+u[0]+"</b></td><td>"+u[1]+"</td><td>"+u[2]+"</td></tr>"}).join("");
+renderUsuals();
 function go(p){document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on")});
  $("p-"+p).classList.add("on");
  document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.p===p)});
@@ -2134,7 +2271,7 @@ var _origRender=renderList; renderList=function(){_origRender();_saveList()};
 /* v10: each init step is guarded — one failing section (a bad
    saved list, a receipt-row render error, a zoom-init error) must
    never stop the others, and never stop the nav above. */
-["renderList","renderDeals","renderRec","renderCommonItems","zoomInit"].forEach(function(fn){
+["renderList","renderDeals","renderRec","renderCommonItems","zoomInit","renderUsuals"].forEach(function(fn){
  try{window[fn]()}catch(e){try{console.error("Groceron init: "+fn+" failed",e)}catch(_){}}
 });
 var _savedPostal=getSavedPostal();
@@ -2156,4 +2293,9 @@ window.__v11Test={flyerStatus:flyerStatus,extractFlyers:extractFlyers,
  parseReceiptText:parseReceiptText,setTxCardVisible:setTxCardVisible,
  applyParsedResult:applyParsedResult,renderFlyerLinks:renderFlyerLinks,
  getLiveFlyers:function(){return liveFlyers}};
+window.__v12Test={loadHistory:loadHistory,renderUsuals:renderUsuals,renderList:renderList,
+ getPitchedRunDate:getPitchedRunDate,applySavedReceiptToHistory:applySavedReceiptToHistory,
+ getRec:function(){return rec},setRec:function(r){rec=r;renderRec()},
+ setRecMeta:function(d,s){recDate=d;recStore=s;renderRec()},
+ getRecPrintedTotal:function(){return recPrintedTotal}};
 </script></body></html>

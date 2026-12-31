@@ -16,6 +16,14 @@ android {
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // v12: arm64-v8a only. The ML Kit OCR pipeline .so was bundled
+        // 4x (once per ABI: x86_64, x86, arm64-v8a, armeabi-v7a, ~41 MB
+        // uncompressed) in a single universal APK. arm64-v8a is what
+        // almost all current Android phones use (including Roni's S24
+        // FE), so package only that ABI's native libraries.
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
