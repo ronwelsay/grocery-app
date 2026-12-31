@@ -102,7 +102,7 @@ td input[type=number]{width:64px;text-align:right}
 .zoomView{flex:1;overflow:hidden;touch-action:none;position:relative}
 .zoomView img{position:absolute;left:0;top:0;max-width:none;max-height:none;will-change:transform;transform-origin:0 0}</style></head><body>
 <div class="topblank" aria-hidden="true"></div>
-<div class="mock"><b>v10 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v11 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -164,7 +164,7 @@ td input[type=number]{width:64px;text-align:right}
 <section class="panel" id="p-deals">
 <h1>Deals on all your usuals</h1>
 <p class="lede"><b>Phase 2 does not have to match the Phase 1 list.</b> Every usual item — from your spending baseline <i>and</i> your repeat-buy list, even occasional buys — is flagged when a flyer price drops <b>below your historical mean</b>, even if you probably still have enough at home. That’s a stock-up signal. Deals are fetched live from Flipp for <span class="postalDisplay">your postal code</span> — nothing here is made up, and if nothing is below your usual price this week, this screen says so.</p>
-<div class="locbar" id="locCard"><h3 style="margin-bottom:6px">📍 Your location</h3><p class="small" style="margin:0 0 10px">Deals are for the flyers near you. Current postal code: <b id="postalNow">not set</b> <span id="locSrc" class="small"></span></p><div class="row"><button class="btn" id="useLocBtn">📍 Use my location</button><input type="text" id="postalInput" placeholder="e.g. A1A 1A1" maxlength="7" aria-label="Postal code"><button class="btn alt" id="savePostalBtn">Save postal code</button></div><p class="small" id="locMsg" style="margin:8px 0 0">First time here? Tap “Use my location” and allow location access, or type your postal code. It stays on this phone.</p></div><div class="card" style="margin:12px 0"><h3>Current flyers — open the full flyer</h3><div class="flyerlinks" id="flyerLinks"><p class="small">Loading flyers…</p></div></div><div class="warn" id="dealStatus">Loading live deals…</div>
+<div class="locbar" id="locCard"><h3 style="margin-bottom:6px">📍 Your location</h3><p class="small" style="margin:0 0 10px">Deals are for the flyers near you. Current postal code: <b id="postalNow">not set</b> <span id="locSrc" class="small"></span></p><div class="row"><button class="btn" id="useLocBtn">📍 Use my location</button><input type="text" id="postalInput" placeholder="e.g. A1A 1A1" maxlength="7" aria-label="Postal code"><button class="btn alt" id="savePostalBtn">Save postal code</button></div><p class="small" id="locMsg" style="margin:8px 0 0">First time here? Tap “Use my location” and allow location access, or type your postal code. It stays on this phone.</p></div><div class="card" style="margin:12px 0"><h3>Flyers — open the full flyer</h3><div class="flyerlinks" id="flyerLinks"><p class="small">Loading flyers…</p></div></div><div class="warn" id="dealStatus">Loading live deals…</div>
 <div class="row" style="margin-top:12px"><button class="btn" id="refreshDeals">↻ Refresh deals</button><span class="small" id="dealMeta"></span></div>
 <div class="chips" id="stores"></div>
 <div class="row"><label class="small" for="sort">Sort</label><select id="sort" style="padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
@@ -199,7 +199,8 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small" id="match"></p>
 <button class="btn" id="saveRec">Save corrected receipt</button> <span class="small" id="saveMsg"></span>
 <p class="small">v1: saving here stores the receipt on this phone only. Desktop sync is not wired yet.</p></div>
-<div class="card" style="margin-top:14px"><h3>Cloud reader — Textract (off until you add a key)</h3>
+<div class="card" id="txCard" style="display:none;margin-top:14px"><h3>Cloud reader — Textract (off until you add a key)</h3>
+<p class="small" id="txWhy" style="display:none"></p>
 <p class="small">If the on-phone readers make a mess of a receipt, the app can send that one photo to <b>AWS Textract AnalyzeExpense</b> — a receipt-reading service that returns the date, store, total and line items as fields, for about <b>$0.01 a receipt</b>. It only runs when the on-phone read looks wrong, and only if you’ve added a key below. No key is in this app or its code — you type your own AWS key here and it stays on this phone only. Nothing is sent to AWS until then.</p>
 <div class="row"><label class="small" for="txRegion">Region</label><input type="text" id="txRegion" value="us-east-1" style="width:130px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></div>
 <div class="row" style="margin-top:8px"><label class="small" for="txKeyId">Access key ID</label><input type="text" id="txKeyId" placeholder="AKIA…" autocomplete="off" style="flex:1;min-width:160px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></div>
@@ -234,7 +235,7 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge. Quantities are capped at 2× your usual amount and never grow with the time since your last update — a month away from the app never turns into a giant list.</p></div>
 </div></div></section>
-<footer>v10 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v11 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <div class="zoomOverlay" id="zoomOverlay" role="dialog" aria-label="Receipt photo, zoomed">
 <div class="zoomBar"><button onclick="zoomStep(1/1.25)" aria-label="Zoom out">−</button><button onclick="zoomStep(1.25)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
@@ -486,18 +487,50 @@ function evaluateDetail(res){
     known flyer size can't be compared like-for-like. Never flagged. */
  return{status:"incomparable",cand:cand,reason:"Flyer pack is "+(size?size.text:"an unstated size")+" — your usual pack size isn't on the receipt, so no like-for-like comparison is possible."}}
 var liveFlyers=[];
+/* ---- v11, item 1: a flyer is "Current" only while it is actually
+   running. Dec 30, 2026 the app listed the No Frills Jan 1–Jan 6
+   flyer and the Walmart Dec 31–Jan 6 flyer under "Current flyers"
+   even though neither had started yet. A flyer whose start date is
+   in the future is "Upcoming" (with its start date shown), never
+   "Current". Pure function, so the test harness can check it with
+   a fixed "today". */
+function parseFlyerDate(s){
+ /* Flipp flyer dates are calendar dates ("2027-01-01"), not
+    instants — parsing one as UTC midnight would start the flyer
+    at 4 p.m. the day before in BC. A plain YYYY-MM-DD date starts
+    at local midnight on that day (same rule fmtDay uses). */
+ var m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
+ if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();
+ return new Date(s).getTime();
+}
+function flyerStatus(f,nowMs){
+ var now=nowMs||Date.now();
+ var from=parseFlyerDate(f.valid_from||f.from);
+ var to=parseFlyerDate(f.valid_to||f.to);
+ /* "to" is the last day of the flyer, so it runs through the end
+    of that day, not up to its midnight. */
+ if(isFinite(from)&&from>now)return "upcoming";
+ if(isFinite(to)&&to+86400000-1<now)return "expired";
+ return "current";
+}
 function extractFlyers(fly){
- /* Current flyer per store, in priority order, from the live /flyers
-    response for the user's postal code. Never hard-coded ids/dates. */
+ /* Flyer per store, in priority order, from the live /flyers
+    response for the user's postal code. Never hard-coded ids/dates.
+    Prefer the flyer that is actually running today; if none is
+    running yet, show the next upcoming one (labelled Upcoming),
+    not a future flyer passed off as current. */
  var targets=[["No Frills","NO FRILLS"],["Real Canadian Superstore","SUPERSTORE"],["Walmart","WALMART"]];
  var now=Date.now();
  liveFlyers=targets.map(function(t){
   var cands=(fly.flyers||[]).filter(function(f){
-   return f.merchant===t[0]&&new Date(f.valid_to).getTime()>=now
+   return f.merchant===t[0]&&parseFlyerDate(f.valid_to)+86400000-1>=now
     &&(/flyer/i.test(f.name||"")||(f.categories||[]).indexOf("Groceries")>=0)});
-  cands.sort(function(a,b){return new Date(b.valid_from)-new Date(a.valid_from)});
-  var f=cands[0];
-  return f?{merchant:t[0],short:t[1],id:f.id,name:f.name,from:f.valid_from,to:f.valid_to}
+  var current=cands.filter(function(f){return flyerStatus(f,now)==="current"});
+  current.sort(function(a,b){return parseFlyerDate(b.valid_from)-parseFlyerDate(a.valid_from)});
+  var upcoming=cands.filter(function(f){return flyerStatus(f,now)==="upcoming"});
+  upcoming.sort(function(a,b){return parseFlyerDate(a.valid_from)-parseFlyerDate(b.valid_from)});
+  var f=current[0]||upcoming[0];
+  return f?{merchant:t[0],short:t[1],id:f.id,name:f.name,from:f.valid_from,to:f.valid_to,upcoming:flyerStatus(f,now)==="upcoming"}
           :{merchant:t[0],short:t[1],none:true};
  });
  renderFlyerLinks();
@@ -505,8 +538,11 @@ function extractFlyers(fly){
 function renderFlyerLinks(){
  var el=$("flyerLinks");if(!el)return;
  el.innerHTML=liveFlyers.map(function(f){
-  if(f.none)return '<p style="margin:4px 0"><b>'+esc(f.short)+'</b> — <span class="small">no current flyer for your postal code this week.</span></p>';
-  return '<p style="margin:4px 0"><b>'+esc(f.short)+'</b> — <a href="https://flipp.com/en-ca/flyer/'+f.id+'?postal_code='+encodeURIComponent(POSTAL||"")+'" target="_blank" rel="noopener">Open the full flyer ↗</a> <span class="small">· '+esc(f.name)+' · valid '+fmtDay(f.from)+' – '+fmtDay(f.to)+'</span></p>';
+  if(f.none)return '<p style="margin:4px 0"><b>'+esc(f.short)+'</b> — <span class="small">no flyer for your postal code this week.</span></p>';
+  var badge=f.upcoming
+   ?'<span class="badge y">Upcoming · starts '+esc(fmtDay(f.from))+'</span>'
+   :'<span class="badge g">Current</span>';
+  return '<p style="margin:4px 0">'+badge+' <b>'+esc(f.short)+'</b> — <a href="https://flipp.com/en-ca/flyer/'+f.id+'?postal_code='+encodeURIComponent(POSTAL||"")+'" target="_blank" rel="noopener">Open the full flyer ↗</a> <span class="small">· '+esc(f.name)+' · valid '+fmtDay(f.from)+' – '+fmtDay(f.to)+'</span></p>';
  }).join("")||'<p class="small">No flyers loaded yet.</p>';
 }
 function weekFromFlyers(fly){
@@ -640,7 +676,9 @@ function bindAc(){
  document.querySelectorAll("#recRows .acinput").forEach(function(inp){
   inp.addEventListener("focus",function(){autoGrowAc(inp);openAcList(inp)});
   inp.addEventListener("input",function(){autoGrowAc(inp);var i=parseInt(inp.dataset.row,10);if(!isNaN(i))rec[i][0]=inp.value;openAcList(inp)});
-  inp.addEventListener("change",function(){var i=parseInt(inp.dataset.row,10);if(!isNaN(i))rec[i][0]=inp.value});
+  /* v11: a typed correction is learned — the raw reading in r[5]
+     maps to the name Roni typed, so next time it shows clean. */
+  inp.addEventListener("change",function(){var i=parseInt(inp.dataset.row,10);if(!isNaN(i)){if(rec[i][5])learnItemMapping(rec[i][5],inp.value);rec[i][0]=inp.value}});
  });
  document.querySelectorAll("#recRows .acbtn").forEach(function(btn){
   btn.addEventListener("click",function(ev){
@@ -654,18 +692,276 @@ function bindAc(){
   list.addEventListener("click",function(ev){
    var b=ev.target.closest("button[data-name]");if(!b)return;
    var wrap=list.closest(".acwrap");var inp=wrap.querySelector(".acinput");
-   var i=parseInt(inp.dataset.row,10);if(!isNaN(i))rec[i][0]=b.dataset.name;
+   var i=parseInt(inp.dataset.row,10);
+   /* v11: picking a common item also teaches the mapping — the
+      raw reading in r[5] maps to the picked name next time. */
+   if(!isNaN(i)){if(rec[i][5])learnItemMapping(rec[i][5],b.dataset.name);rec[i][0]=b.dataset.name}
    inp.value=b.dataset.name;closeAcLists();inp.focus();
   });
  });
 }
 document.addEventListener("click",function(ev){if(!ev.target.closest(".acwrap"))closeAcLists()});
 function rememberCommonItems(names){var changed=false;names.forEach(function(n){n=(n||"").trim();if(n&&COMMON_ITEMS.indexOf(n)<0){COMMON_ITEMS.push(n);changed=true}});if(changed){try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}renderCommonItems()}}
+/* ---- v11, items 2 & 4: clean names, not receipt shorthand ----
+   Receipts print short codes — "PF CAN GE PRETZE GMRJ", "NN PPRN PZ
+   BSTRS MRJ", "4011 BANANA MRJ 1.055 K&", "NOFRILLS" — and Roni
+   wants the app to show the product / store names from the repeat-buy
+   list and My Usuals instead: Pretzels, No Name Pizza Busters
+   (Pepperoni), Banana, No Frills Michael's #39. "MRJ"/"GMRJ" is a
+   No Frills receipt suffix, "4011" is the banana PLU code, and
+   abbreviations (PPRN/PZ/BSTRS, P/BUTTER, DBL CHOC…) expand.
+   Two layers: (1) an exact map keyed by the printed name, built
+   from the 25 receipts in ~/workspace/grocery-tracker/
+   repeat-buy-list-2026-12-26.md and the `usuals` / COMMON_ITEMS
+   names already in this file; (2) a token-expansion fallback that
+   title-cases and expands common abbreviations, so a brand-new item
+   still reads better than its shorthand. The raw text is never
+   thrown away: every row keeps it in r[5] and every saved receipt
+   keeps it as item.raw / storeRaw, and a correction Roni makes
+   (dropdown pick or typing) is saved as a new mapping in
+   localStorage ("groceronNameMap" / "groceronStoreMap") for next
+   time. cleanItemName / cleanStoreName are idempotent — feeding a
+   clean name back in returns the same clean name. */
+var CLEAN_ITEM_MAP={
+ "BANANA":"Banana",
+ "NV PROTEIN ALMD":"Nature Valley Protein Almond bars",
+ "NV PROT BAR PB":"Nature Valley Protein Bar, Peanut Butter",
+ "0% PLAIN":"0% Plain Yogurt",
+ "BROCC CROWNS":"Broccoli crowns",
+ "CARROT":"Carrot",
+ "FM ENG CUKE 3CT":"English cucumber, 3-pack",
+ "TNS RD HT BF BRR":"Tina's Red Hot Beef Burrito",
+ "CHKN GRND":"Ground chicken",
+ "PC BM CHKN GRND":"PC Ground chicken",
+ "CASA MAMA PIZZA":"Casa Di Mama 3-Meat Pizza",
+ "MCCA FRIES RG SS":"McCain Shoestring Fries, 800 g",
+ "VECTOR CHOC GRNL":"Vector Chocolate Granola, 311 g",
+ "KLGS VECT BAR ST":"Vector Strawberry Granola, 311 g",
+ "VECTOR VAN AL GN":"Vector Vanilla Almond Granola, 311 g",
+ "KELL VECTOR CER":"Kellogg's Vector Cereal, 311 g",
+ "NN CHZ PZ BSTRS":"No Name Cheese Pizza Busters",
+ "NN PPP & BCN PZ":"No Name Pepperoni & Bacon Pizza Busters",
+ "NN PPRN PZ BSTRS":"No Name Pizza Busters (Pepperoni)",
+ "NN CREAM CHEESE":"No Name Cream Cheese",
+ "PC PNUT DRY ROAS":"PC Dry Roasted Peanuts",
+ "PC PNT RSTD UNSL":"PC Peanuts Roasted Unsalted",
+ "YOPL SOU PRT PLN":"Yoplait Source 0% Plain Yogurt",
+ "YOPL SRC P STRAW":"Yoplait Source Protein Yogurt, Strawberry",
+ "NN PIZZA SCE":"No Name Pizza Sauce",
+ "TOMATO GRAPE":"Grape tomatoes",
+ "PBRY PPOP TH CHS":"Pillsbury Pizza Pops 3 Cheese",
+ "PBRY PPOP MEAT":"Pillsbury Pizza Pops 3 Meat",
+ "PBRY PPOP PEP BC":"Pillsbury Pizza Pops Pepperoni & Bacon",
+ "PB PIZA PPS TACO":"Pillsbury Pizza Pops Taco",
+ "NN TUNA LT FLAKE":"No Name Tuna Light Flake",
+ "NN TUNA LT CHUNK":"No Name Tuna Light Chunk",
+ "TRISCUIT THN":"Triscuit Thin",
+ "CHR TRIS SMOGOUD":"Christie Triscuit Smoked Gouda",
+ "CAVENDISH FARMS":"Cavendish Farms Fries",
+ "CVFM CRSPY SKN N":"Cavendish Farms Crispy Skin-On Fries",
+ "NN EGGS WH LRG":"No Name Eggs, White Large",
+ "NN EXT LRG EA":"No Name Eggs, Extra Large",
+ "KING CURLS CHEESE CORNPUFF 35G":"King Curls Cheese Corn Puffs",
+ "GOURMET PRETZELS CINN/BRNSUGAR":"Gourmet Pretzels, Cinnamon/Brown Sugar",
+ "TRPL CHDR CHEESE":"Triple Cheddar Cheese",
+ "GOLDFISH CH TRIO":"Goldfish Cheddar Trio",
+ "POST CRANBERRY A":"Post Cranberry Almond Crunch",
+ "POST ALPEN CRL":"Post Alpen Cereal",
+ "IOGO CRMY VANSTR":"IOGO Creamy Vanilla",
+ "NN SINGLE CHEESE":"No Name Single Cheese",
+ "NN SINGLE PEPPER":"No Name Single Pepper",
+ "NN CALIFORNIA MI":"No Name California Mix",
+ "DBL CHOC MUFFINS":"Double Chocolate Muffins",
+ "CINNM SWIRL LOAF":"Cinnamon Swirl Loaf",
+ "CINN SWIRL LOAF":"Cinnamon Swirl Loaf",
+ "MINI BLBRY MUFFI":"Mini Blueberry Muffins",
+ "MRBL SLCD LOAF":"Marble Sliced Loaf",
+ "LOAF MARBLE":"Marble Loaf",
+ "BAN CHOC MUFF":"Banana Chocolate Muffin",
+ "NN ENG MUF WW6":"No Name English Muffins, Whole Wheat (6)",
+ "CHEESE STICK":"Cheese Stick",
+ "PIZZA BUNS":"Pizza Buns",
+ "SCH PLN TEA BISC":"Plain Tea Biscuits",
+ "SCHAF CHES T BIS":"Cheese Tea Biscuits",
+ "LEAN GRND BEEF":"Lean Ground Beef",
+ "KRAFT P/BUTTER":"Kraft Peanut Butter",
+ "PF CAN GE PRETZE":"Pretzels",
+ "PF CAN GF PRETZE":"Pretzels",
+ "SNYDERS PRETZELS":"Snyder's Pretzels",
+ "NN PRETZEL TWIST":"No Name Pretzel Twists",
+ "NN CHOCO CHIP CK":"No Name Chocolate Chip Cookies",
+ "CHRE CA1 MINI RB":"Chips Ahoy! Mini Rainbow Cookies",
+ "CHRE CRISPERS":"Christie Crispers",
+ "AHOY MINI":"Chips Ahoy! Mini Cookies",
+ "W4 SILK UNSWTNED":"Silk Unsweetened Soy Beverage",
+ "GM CHEERIOS MULT":"General Mills Cheerios Multi-Grain",
+ "GM NV PRTN GRAN":"General Mills Nature Valley Protein Granola",
+ "QUAKER HVST CRL":"Quaker Harvest Crunch",
+ "QUACKER QUA HC":"Quaker Harvest Crunch",
+ "QU OATMEAL CRISP":"General Mills Oatmeal Crisp Almond",
+ "QU OATML CHOCAL":"General Mills Oatmeal Crisp Chocolate Almond",
+ "GEMM OTML CHOCAL":"General Mills Oatmeal Crisp Chocolate Almond",
+ "GENM OTML CHOCAL":"General Mills Oatmeal Crisp Chocolate Almond",
+ "NN BUTTER":"No Name Butter",
+ "PINK LADY APPLE":"Pink Lady Apple",
+ "CLARK BEANS IN T":"Clark Beans in Tomato Sauce",
+ "CLARK BEANS":"Clark Beans",
+ "FEBR AIR ORGINL":"Febreze Air, Original",
+ "CHEEZ-IT CRK":"Cheez-It Crackers",
+ "CHEEZ-IT PARM RMN":"Cheez-It Parmesan & Romano",
+ "ASTRO BALKAN":"Astro Balkan Yogurt",
+ "ARMS CHED MRBL":"Armstrong Cheddar Marble",
+ "OEP SEAS FAJITA":"Old El Paso Fajita Seasoning",
+ "FS RSTD RD PPPR":"Fontaine Santé Roasted Red Pepper Hummus",
+ "COLG TP TRP ACTN":"Colgate Toothpaste Triple Action",
+ "LIFE TB MEDIUM":"Life Brand Toothbrush, Medium",
+ "NO NAME COF MED":"No Name Coffee, Medium Roast",
+ "NO NAME INST COF":"No Name Instant Coffee",
+ "LVZZ CRM GST BRK":"Lavazza Crema e Gusto Coffee, 250 g",
+ "NN SOUP CUP CHKN":"No Name Soup Cup, Chicken",
+ "NN CAVATAPPI":"No Name Cavatappi",
+ "INST NDL CKN":"Instant Noodles, Chicken",
+ "YOPL YGRT RSBRY":"Yoplait Yogurt, Raspberry",
+ "YOPL YGRT STRY":"Yoplait Yogurt, Strawberry",
+ "YOPL YGT MXBRS":"Yoplait Yogurt, Mixed Berries",
+ "YOPL YGRT VAN":"Yoplait Yogurt, Vanilla",
+ "CUKES MINI 11CT":"Mini Cucumbers, 11 count",
+ "COUNTRY HARVEST":"Country Harvest Bread",
+ "SPEEDSTICK DEO":"Speed Stick Deodorant",
+ "MW FOOD":"Snacks",
+ "ROTI WHOLE WHEAT":"Roti, Whole Wheat"
+};
+var CLEAN_STORE_MAP={
+ "NOFRILLS":"No Frills Michael's #39",
+ "NOFRILLSMICHAELS39":"No Frills Michael's #39",
+ "NOFRILLSMICHAELS":"No Frills Michael's #39",
+ "REALCANADIANSUPERSTORE":"Real Canadian Superstore #1",
+ "SUPERSTORE":"Real Canadian Superstore #1",
+ "RCSS":"Real Canadian Superstore #1",
+ "WALMART":"Walmart",
+ "SAVEONFOODS":"Save-On-Foods",
+ "SAFEWAY":"Safeway",
+ "FRESHCO":"FreshCo",
+ "MCFRUGALS":"McFrugals",
+ "DOLLARAMA":"Dollarama",
+ "LONDONDRUGS":"London Drugs",
+ "SHOPPERSDRUGMART":"Shoppers Drug Mart"
+};
+function loadNameMapExtra(){
+ try{return JSON.parse(localStorage.getItem("groceronNameMap")||"{}")||{}}catch(e){return{}}
+}
+function loadStoreMapExtra(){
+ try{return JSON.parse(localStorage.getItem("groceronStoreMap")||"{}")||{}}catch(e){return{}}
+}
+function normItemKey(s){
+ var x=String(s||"").toUpperCase();
+ x=x.replace(/^\s*\(\s*\d+\s*\)\s*/,"");          /* "(2) ..." quantity */
+ x=x.replace(/^\d{8,}\s*/,"");                    /* leading UPC */
+ x=x.replace(/^\d{4}\s+/,"");                     /* leading PLU, e.g. 4011 */
+ x=x.replace(/\s*(MRJ|GMRJ)\s*$/,"");             /* No Frills suffix */
+ x=x.replace(/\s+MRJ\b/g," ");
+ x=x.replace(/\s*\d+(?:\.\d+)?\s*(?:KG|G|LB)\b.*$/i,""); /* trailing weight */
+ x=x.replace(/\s*@\s*\$?[\d.]+.*$/,"");           /* trailing "@ $1.72/kg" */
+ x=x.replace(/[^A-Z0-9%\/&' ]/g," ").replace(/\s+/g," ").trim();
+ return x;
+}
+function normStoreKey(s){
+ return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+}
+var ITEM_ABBR={
+ "DBL":"Double","CHOC":"Chocolate","MUFFINS":"Muffins","MUFFI":"Muffins","MUFF":"Muffin",
+ "CINNM":"Cinnamon","CINN":"Cinnamon","SWIRL":"Swirl","LOAF":"Loaf","P/BUTTER":"Peanut Butter",
+ "PPRN":"Pepperoni","PZ":"Pizza","BSTRS":"Busters","CHZ":"Cheese","GRND":"Ground",
+ "CHKN":"Chicken","CKN":"Chicken","CRMY":"Creamy","VANSTR":"Vanilla","ENG":"English",
+ "CUKE":"Cucumber","BROCC":"Broccoli","CROWNS":"Crowns","ALMD":"Almond","PROT":"Protein",
+ "NV":"Nature Valley","KLGS":"Kellogg's","GRNL":"Granola","VECT":"Vector","BRR":"Burrito",
+ "TNS":"Tina's","RD":"Red","HT":"Hot","BF":"Beef","MAMA":"Mama","MCCA":"McCain",
+ "FRIES":"Fries","RG":"Regular","SS":"Shoestring","PBRY":"Pillsbury","PPOP":"Pizza Pops",
+ "TH":"3","CHS":"Cheese","PPS":"Pops","PIZA":"Pizza","TACO":"Taco","TRPL":"Triple",
+ "CHDR":"Cheddar","CRMY":"Creamy","PLN":"Plain","PRT":"Protein","SOU":"Source",
+ "YOPL":"Yoplait","NN":"No Name","PC":"PC","GM":"General Mills","QU":"Quaker",
+ "LVZZ":"Lavazza","CRM":"Crema","GST":"e Gusto","BRK":"Coffee","OEP":"Old El Paso",
+ "SEAS":"Seasoning","FAJITA":"Fajita","FS":"Fontaine Santé","RSTD":"Roasted",
+ "PPPR":"Pepper","COLG":"Colgate","TP":"Toothpaste","TRP":"Triple","ACTN":"Action"
+};
+function titleCaseWords(s){
+ return String(s||"").toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase()});
+}
+function expandItemName(raw){
+ var key=normItemKey(raw);
+ if(!key)return String(raw||"").trim();
+ var words=key.split(" ").map(function(w){
+  if(ITEM_ABBR[w])return ITEM_ABBR[w];
+  if(/^\d+%$/.test(w))return w;
+  if(/^\d+$/.test(w))return w;
+  return titleCaseWords(w);
+ });
+ var out=words.join(" ").replace(/\s+/g," ").trim();
+ /* "No Name" stays together; "3 Cheese" reads better than "Cheese"
+    after the digit expansion above is already handled by the map. */
+ return out;
+}
+function cleanItemName(raw){
+ if(raw==null)return "";
+ var rawStr=String(raw).trim();
+ if(!rawStr)return "";
+ /* Already a clean name (e.g. picked from the dropdown, or a
+    Textract full name): return it unchanged. */
+ if(COMMON_ITEMS.indexOf(rawStr)>=0)return rawStr;
+ var key=normItemKey(rawStr);
+ if(!key)return rawStr;
+ var extra=loadNameMapExtra();
+ if(extra[key])return extra[key];
+ if(CLEAN_ITEM_MAP[key])return CLEAN_ITEM_MAP[key];
+ /* A clean name fed back in (e.g. "Banana", "Kraft Peanut Butter")
+    normalises to its own key — return the original, not the
+    expanded form, so mapping is idempotent. */
+ var cleanKeys={};
+ Object.keys(CLEAN_ITEM_MAP).forEach(function(k){cleanKeys[normItemKey(CLEAN_ITEM_MAP[k])]=CLEAN_ITEM_MAP[k]});
+ if(cleanKeys[key])return cleanKeys[key];
+ return expandItemName(rawStr);
+}
+function cleanStoreName(raw){
+ if(raw==null)return "";
+ var rawStr=String(raw).trim();
+ if(!rawStr)return "";
+ var key=normStoreKey(rawStr);
+ var extra=loadStoreMapExtra();
+ if(extra[key])return extra[key];
+ if(CLEAN_STORE_MAP[key])return CLEAN_STORE_MAP[key];
+ /* Already clean ("No Frills Michael's #39"): the normalised key
+    of a clean value maps back to itself. */
+ var cleanKeys={};
+ Object.keys(CLEAN_STORE_MAP).forEach(function(k){cleanKeys[normStoreKey(CLEAN_STORE_MAP[k])]=CLEAN_STORE_MAP[k]});
+ if(cleanKeys[key])return cleanKeys[key];
+ return titleCaseWords(rawStr.toLowerCase());
+}
+function learnItemMapping(raw,clean){
+ var k=normItemKey(raw), c=String(clean||"").trim();
+ if(!k||!c)return;
+ /* Only learn when the correction actually differs from what the
+    app would have shown — a same-name correction teaches nothing. */
+ if(cleanItemName(raw)===c)return;
+ if(normItemKey(c)===k)return;
+ try{var m=loadNameMapExtra();m[k]=c;localStorage.setItem("groceronNameMap",JSON.stringify(m))}catch(e){}
+}
+function learnStoreMapping(raw,clean){
+ var k=normStoreKey(raw), c=String(clean||"").trim();
+ if(!k||!c||normStoreKey(c)===k)return;
+ try{var m=loadStoreMapExtra();m[k]=c;localStorage.setItem("groceronStoreMap",JSON.stringify(m))}catch(e){}
+}
+function cleanReceiptRows(rows){
+ return (rows||[]).map(function(r){
+  var raw=r[5]||r[0]||"";
+  return [cleanItemName(raw),r[1],r[2],r[3],r[4],raw];
+ });
+}
 /* A fresh receipt starts EMPTY — no seeded example date, store or rows.
    The Dec 27 receipt lives in the tracker history, not as the default
    shown here. A new upload gets its date/store/items from OCR (or from
    Roni), and until then there is nothing to compare a total against. */
 var rec=[];
+var recStoreRaw="";
 /* ---- Fix 3: total check against the CORRECT date ----
    Tangerine alerts are a lookup table keyed by date + store. The Dec 27
    $49.03 alert is one entry in it — never the default comparison. A
@@ -711,7 +1007,15 @@ function parseDateToISO(d){
  if(m)return m[3]+"-"+months[m[1].toLowerCase().slice(0,3)]+"-"+("0"+m[2]).slice(-2);
  return ""}
 function setRecDate(v){recDate=v||"";renderRec()}
-function setRecStore(v){recStore=v||"";renderRec()}
+function setRecStore(v){
+ /* v11: the store field shows the clean My Usuals name; a typed
+    correction is learned as a mapping for next time. */
+ var raw=String(v||"").trim();
+ if(raw&&raw!==recStoreRaw)learnStoreMapping(recStoreRaw||raw,raw);
+ recStoreRaw=raw;
+ recStore=cleanStoreName(raw);
+ renderRec();
+}
 function updateTotalCheck(t){
  var al=$("alertLine"), mt=$("match");
  if(!al||!mt)return;
@@ -734,7 +1038,10 @@ function syncRecMetaInputs(){
  var si=$("recStoreInput");if(si&&document.activeElement!==si)si.value=recStore||""}
 function renderRec(){
  $("recRows").innerHTML=rec.map(function(r,i){
-  return '<tr class="'+(r[4]?"lowconf":"")+'"><td><div class="acwrap"><textarea class="acinput" rows="1" data-row="'+i+'" autocomplete="off" aria-label="Item — tap the arrow to pick from your common items, or type your own">'+esc(r[0])+'</textarea><button type="button" class="acbtn" data-row="'+i+'" aria-label="Show common items">▾</button><div class="aclist" data-row="'+i+'"></div></div></td>'
+  /* v11: the field shows the clean name; the raw reading (r[5])
+     is kept and shown as a tooltip, so nothing is lost. */
+  var rawTip=(r[5]&&r[5]!==r[0])?' title="As read on the receipt: '+esc(r[5])+'"':"";
+  return '<tr class="'+(r[4]?"lowconf":"")+'"><td><div class="acwrap"><textarea class="acinput" rows="1" data-row="'+i+'" autocomplete="off" aria-label="Item — tap the arrow to pick from your common items, or type your own"'+rawTip+'>'+esc(r[0])+'</textarea><button type="button" class="acbtn" data-row="'+i+'" aria-label="Show common items">▾</button><div class="aclist" data-row="'+i+'"></div></div></td>'
   +'<td><input type="number" min="1" step="1" value="'+r[1]+'" onchange="rec['+i+'][1]=Math.max(1,parseInt(this.value,10)||1);renderRec()" aria-label="Quantity"></td><td class="small">'+esc(r[2]||"")+'</td>'
   +'<td><input type="number" step="0.01" value="'+r[3].toFixed(2)+'" onchange="rec['+i+'][3]=parseFloat(this.value)||0;renderRec()" aria-label="Price" style="text-align:right"></td>'
   +'<td><button type="button" class="delbtn" onclick="deleteRecRow('+i+')" aria-label="Delete this item">✕</button></td></tr>'}).join("");
@@ -831,10 +1138,10 @@ function parseReceiptText(text){
     back together before parsing, or items are lost. A line is merged
     into the next one only when it has no price of its own. */
  lines=mergeSplitRows(lines);
- var store="",date="";
+ var store="",storeRaw="",date="";
  lines.forEach(function(l){
   var m=l.match(/NO.?FRILLS|REAL CANADIAN SUPERSTORE|SUPERSTORE|WALMART|SAVE-ON-FOODS|SAFEWAY|FRESHCO/i);
-  if(m&&!store)store=m[0];
+  if(m&&!store){storeRaw=m[0];store=cleanStoreName(m[0])}
   if(date)return;
   /* Date formats on real No Frills receipts, in order (a 4-digit year
      first, so it can't be misread): "2026/11/21", "26/11/21 15:37:13"
@@ -886,9 +1193,11 @@ function parseReceiptText(text){
   if(name.length<2)return;
   if(/^\d+$/.test(name.replace(/[^0-9]/g,""))&&name.length<4)return;
   var low=/[^A-Za-z0-9 \-\.,@%()\/']/.test(name)||name.split(" ").some(function(w){return w.length>14});
-  rows.push([name.toUpperCase(),qty,"",price,low?1:0]);
+  /* v11: show the clean name, keep the raw reading in r[5]. */
+  var rawName=name.toUpperCase();
+  rows.push([cleanItemName(rawName),qty,"",price,low?1:0,rawName]);
  });
- return{store:store,date:date,rows:rows,total:total,subtotal:subtotal};
+ return{store:store,storeRaw:storeRaw,date:date,rows:rows,total:total,subtotal:subtotal};
 }
 /* ---- Zone parsing (v8, Fix 3) — Claude's receipt-zone-parser.js ----
    The line parser above (parseReceiptText) treats every line with a
@@ -908,7 +1217,9 @@ function parseReceiptWithZones(text){
    var z=parseZones(lines);
    if(z.verified){
     parsed.rows=z.items.map(function(it){
-     return [String(it.name||"").toUpperCase(),it.qty||1,"",Math.round(it.cents)/100,0];
+     /* v11: zone rows get the same clean-name mapping, raw kept in r[5]. */
+     var rawName=String(it.name||"").toUpperCase();
+     return [cleanItemName(rawName),it.qty||1,"",Math.round(it.cents)/100,0,rawName];
     });
     parsed.zoned=true;
    }
@@ -1062,7 +1373,11 @@ function ocrLogger(m,fileName){
 function showSkipOcr(show){var b=$("skipOcrBtn");if(b)b.style.display=show?"inline-block":"none"}
 function manualReceiptRows(msg){
  ocrStatus(msg);
- recDate="";recStore="";
+ recDate="";recStore="";recStoreRaw="";
+ /* v11, item 3: no reader could read this receipt at all, so the
+    cloud reader surfaces here — and only here / on an unverified
+    read. Everywhere else it stays hidden. */
+ setTxCardVisible(true,"No reader on this phone could read this receipt, so the cloud reader is shown here as a fallback. It only runs if you’ve added a key.");
  rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0],["",1,"",0,0]];renderRec();
 }
 /* ---- Zoom (v6): explicit top-left model ----
@@ -1444,6 +1759,9 @@ async function runMlKit(dataUrl,fileName){
 }
 async function runOCR(dataUrl,fileName){
  currentReceiptDataUrl=dataUrl;
+ /* v11, item 3: a new receipt starts with the cloud reader hidden;
+    it only surfaces if this read fails or comes back unverified. */
+ setTxCardVisible(false);
  var img=$("recImg");if(img){img.src=dataUrl;img.style.display="block"}
  var zh=$("zoomHint");if(zh)zh.style.display="block"
  showSkipOcr(true);
@@ -1599,6 +1917,19 @@ function renderTxStatus(){
  var s=getTextractSettings();
  if(textractConfigured())el.textContent="Textract is ON for this phone — region "+s.region+", key "+String(s.keyId).slice(0,4)+"…"+String(s.keyId).slice(-4)+". It only runs when the on-phone read looks wrong, at about $0.01 a receipt.";
  else el.textContent="Textract is off — no key saved. Add your AWS key above to enable the cloud fallback."}
+/* ---- v11, item 3: the cloud reader is hidden by default ----
+   The Textract settings card used to sit on the Receipt screen all
+   the time ("off until you add a key"). It now stays hidden until
+   the other readers actually fail — an unverified read (see
+   applyParsedResult) or no read at all (see manualReceiptRows).
+   Textract itself is unchanged: still OFF, no key exists, nothing
+   is sent to AWS until a key is saved here. */
+function setTxCardVisible(show,why){
+ var el=$("txCard");if(!el)return;
+ el.style.display=show?"block":"none";
+ var w=$("txWhy");
+ if(w){w.style.display=show?"block":"none";w.textContent=show?(why||"The on-phone readers couldn’t read this receipt, so the cloud reader is shown here as a fallback."):""}
+}
 function textractSave(){
  var region=($("txRegion").value||"us-east-1").trim();
  var keyId=($("txKeyId").value||"").trim();
@@ -1740,17 +2071,26 @@ function applyParsedResult(parsed,fileName,conf,engine,unverified){
     If OCR didn't read a date, recDate stays empty and the total check
     makes no comparison (see updateTotalCheck). */
  recDate=parsed.date?parseDateToISO(parsed.date):"";
- recStore=parsed.store||"";
+ /* v11: store and item names are shown clean (My Usuals names);
+    the raw readings are kept alongside (recStoreRaw / r[5]). */
+ recStoreRaw=parsed.storeRaw||parsed.store||"";
+ recStore=cleanStoreName(parsed.store||"");
  if(!parsed.rows.length){
   ocrStatus("⚠️ <b>Couldn’t pick any items out of this receipt</b>"+(engine?" ("+esc(engine)+", confidence "+Math.round(conf||0)+"%)":"")+". The photo is shown above — type the items in below (the dropdown lists your common items).");
   rec=[["",1,"type the item name, or pick from the dropdown",0,1],["",1,"",0,0]];renderRec();return;
  }
- rec=parsed.rows;
+ rec=cleanReceiptRows(parsed.rows);
  renderRec();
  var t=rec.reduce(function(s,r){return s+r[3]},0);
- var msg="✓ Read <b>"+esc(fileName)+"</b>"+(engine?" with "+esc(engine):"")+(parsed.store?" · "+esc(parsed.store):"")+(recDate?" · "+esc(fmtDay(recDate)):" · <b>date not read — please set it above</b>")+" — "+rec.length+" items, total "+money(t)+(parsed.total!=null?" (receipt prints "+money(parsed.total)+")":"")+". <b>Check every line below and correct it before saving</b> — OCR makes mistakes, and nothing is saved until you tap Save.";
+ var msg="✓ Read <b>"+esc(fileName)+"</b>"+(engine?" with "+esc(engine):"")+(recStore?" · "+esc(recStore):"")+(recDate?" · "+esc(fmtDay(recDate)):" · <b>date not read — please set it above</b>")+" — "+rec.length+" items, total "+money(t)+(parsed.total!=null?" (receipt prints "+money(parsed.total)+")":"")+". <b>Check every line below and correct it before saving</b> — OCR makes mistakes, and nothing is saved until you tap Save.";
  if(parsed.total!=null&&Math.abs(t-parsed.total)>0.01)msg+=" ⚠️ The lines add up to "+money(t)+" but the receipt prints "+money(parsed.total)+" — check the highlighted rows.";
- if(unverified)msg+=" ⚠️ <b>This read is unverified</b> — the lines don't add up to the printed subtotal/total, so check every line before saving.";
+ if(unverified){
+  msg+=" ⚠️ <b>This read is unverified</b> — the lines don't add up to the printed subtotal/total, so check every line before saving.";
+  /* v11, item 3: an unverified read is exactly when the cloud
+     reader should surface — the on-phone readers didn't get it
+     right. It stays hidden on a good read. */
+  setTxCardVisible(true,"The on-phone readers couldn’t verify this receipt, so the cloud reader is shown here as a fallback. It only runs if you’ve added a key.");
+ }
  ocrStatus(msg);
 }
 function handleReceiptFile(input){
@@ -1764,9 +2104,13 @@ $("file").onchange=function(){handleReceiptFile(this)};
 $("cameraFile").onchange=function(){handleReceiptFile(this)};
 $("saveRec").onclick=function(){
  if(!rec.length){$("saveMsg").textContent="Nothing to save yet — upload a receipt first.";return}
+ /* v11: saving also teaches the mappings — every corrected name
+    and the store name are learned for the next receipt. */
+ rec.forEach(function(r){if(r[5])learnItemMapping(r[5],r[0])});
+ if(recStoreRaw&&recStore)learnStoreMapping(recStoreRaw,recStore);
  rememberCommonItems(rec.map(function(r){return r[0]}));
  if(recDate){try{localStorage.setItem("groceronLastReceipt",recDate)}catch(e){}}
- try{var all=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");all.push({savedAt:new Date().toISOString(),receiptDate:recDate,store:recStore,items:rec.map(function(r){return{name:r[0],qty:r[1],price:r[3]}}),total:rec.reduce(function(s,r){return s+r[3]},0)});localStorage.setItem("groceronReceipts",JSON.stringify(all))}catch(e){}
+ try{var all=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");all.push({savedAt:new Date().toISOString(),receiptDate:recDate,store:recStore,storeRaw:recStoreRaw,items:rec.map(function(r){return{name:r[0],raw:r[5]||r[0],qty:r[1],price:r[3]}}),total:rec.reduce(function(s,r){return s+r[3]},0)});localStorage.setItem("groceronReceipts",JSON.stringify(all))}catch(e){}
  updateGapNote();
  $("saveMsg").textContent="✓ Saved on this phone — last-bought dates & usual prices updated locally. Not synced yet."};
 var usuals=[["Banana",15,"$1.72/kg every time"],["Nature Valley Protein Almond",8,"$3.00"],["0% Plain yogurt",8,"$3.47–$3.69"],
@@ -1800,7 +2144,16 @@ if(_savedPostal&&validPostal(_savedPostal)){
  refreshDeals();
 }else{
  setStatus("📍 Set your location first — tap “Use my location” above, or type your postal code, and the deals will load for it.");
- $("flyerLinks").innerHTML='<p class="small">Set your postal code above to see the current flyers.</p>';
+ $("flyerLinks").innerHTML='<p class="small">Set your postal code above to see this week’s flyers.</p>';
 }
 window.__dealsTest={refresh:refreshDeals,state:function(){return{deals:liveDeals,checked:liveChecked,meta:liveMeta,fetching:fetchingDeals}}};
+/* v11 test hooks (used by the Node/jsdom harness, not by the UI):
+   flyerStatus with an explicit "now", the name/store cleaners,
+   the receipt parser, and the Textract-card visibility. */
+window.__v11Test={flyerStatus:flyerStatus,extractFlyers:extractFlyers,
+ cleanItemName:cleanItemName,cleanStoreName:cleanStoreName,
+ cleanReceiptRows:cleanReceiptRows,parseReceiptWithZones:parseReceiptWithZones,
+ parseReceiptText:parseReceiptText,setTxCardVisible:setTxCardVisible,
+ applyParsedResult:applyParsedResult,renderFlyerLinks:renderFlyerLinks,
+ getLiveFlyers:function(){return liveFlyers}};
 </script></body></html>
