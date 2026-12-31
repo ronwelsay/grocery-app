@@ -102,7 +102,7 @@ td input[type=number]{width:64px;text-align:right}
 .zoomView{flex:1;overflow:hidden;touch-action:none;position:relative}
 .zoomView img{position:absolute;left:0;top:0;max-width:none;max-height:none;will-change:transform;transform-origin:0 0}</style></head><body>
 <div class="topblank" aria-hidden="true"></div>
-<div class="mock"><b>v9 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v10 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -111,6 +111,30 @@ td input[type=number]{width:64px;text-align:right}
 <button data-p="receipt">🧾 Receipt<small>Upload &amp; correct</small></button>
 <button data-p="usuals">📊 My usuals<small>History &amp; baseline</small></button>
 </nav>
+<script>
+/* v10: tab switching must never depend on the big script below.
+   v9's whole inline script died on a SyntaxError (DISCOUNT_LABEL
+   declared twice across the two scripts), so the nav handlers at the
+   end of it never attached and the tabs were dead on a real phone.
+   This tiny script wires the tabs first, independently: go() toggles
+   the panels and the nav highlight. The big script redefines go()
+   and re-wires the same buttons later — same behaviour, harmless. */
+(function(){
+ function goEarly(p){
+  try{
+   var panel=document.getElementById("p-"+p); if(!panel) return;
+   document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on")});
+   panel.classList.add("on");
+   document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.p===p)});
+   window.scrollTo(0,0);
+  }catch(e){}
+ }
+ window.go=goEarly;
+ document.querySelectorAll("#nav button").forEach(function(b){
+  b.addEventListener("click",function(){goEarly(b.dataset.p)});
+ });
+})();
+</script>
 <div class="sync"><b style="color:var(--ink)">Saved on this phone</b><br>Receipts &amp; history live on this device in v1. Desktop sync is not wired yet — that is the next step, not a feature of this build.</div></aside>
 <main>
 <section class="panel on" id="p-run">
@@ -210,7 +234,7 @@ td input[type=number]{width:64px;text-align:right}
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge. Quantities are capped at 2× your usual amount and never grow with the time since your last update — a month away from the app never turns into a giant list.</p></div>
 </div></div></section>
-<footer>v9 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+<footer>v10 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <div class="zoomOverlay" id="zoomOverlay" role="dialog" aria-label="Receipt photo, zoomed">
 <div class="zoomBar"><button onclick="zoomStep(1/1.25)" aria-label="Zoom out">−</button><button onclick="zoomStep(1.25)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
@@ -1763,7 +1787,12 @@ document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(
 try{var _saved=JSON.parse(localStorage.getItem("groceryListV1")||"null");if(_saved&&_saved.length){items=_saved}}catch(e){}
 var _saveList=function(){try{localStorage.setItem("groceryListV1",JSON.stringify(items))}catch(e){}};
 var _origRender=renderList; renderList=function(){_origRender();_saveList()};
-renderList();renderDeals();renderRec();renderCommonItems();zoomInit();
+/* v10: each init step is guarded — one failing section (a bad
+   saved list, a receipt-row render error, a zoom-init error) must
+   never stop the others, and never stop the nav above. */
+["renderList","renderDeals","renderRec","renderCommonItems","zoomInit"].forEach(function(fn){
+ try{window[fn]()}catch(e){try{console.error("Groceron init: "+fn+" failed",e)}catch(_){}}
+});
 var _savedPostal=getSavedPostal();
 if(_savedPostal&&validPostal(_savedPostal)){
  setPostal(_savedPostal,localStorage.getItem("groceronPostalSrc")||"saved on this phone");
