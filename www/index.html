@@ -54,7 +54,7 @@ td input{width:100%;min-width:64px;padding:7px 8px;border:1px solid var(--line);
 footer{color:var(--mut);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:900px){.deals{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
 @media(max-width:680px){.layout{grid-template-columns:1fr}aside{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;z-index:9;border-top:1px solid var(--line);border-right:0;padding:6px 6px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-.logo,.sub,.sync,nav small{display:none}nav{grid-template-columns:repeat(4,1fr)}nav button{text-align:center;padding:9px 2px;font-size:13px}
+.logo,.sub,.sync,nav small{display:none}nav{grid-template-columns:repeat(5,1fr)}nav button{text-align:center;padding:9px 2px;font-size:12px}
 main{padding:18px 14px 110px}h1{font-size:25px}.deals{grid-template-columns:1fr}.mock{font-size:12px}th:nth-child(3),td:nth-child(3){display:none}}
 .locbar{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.locbar input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);width:130px;text-transform:uppercase}.flyerlinks{display:grid;gap:8px}.flyerlinks a{font-weight:750}.ocr{font-size:13px;color:var(--mut);margin-top:10px}.ocr b{color:var(--ink)}.recimg{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:10px;display:none}.topblank{height:calc(env(safe-area-inset-top,0px) + 26px);min-height:26px;background:var(--bg)}
 /* ---- v9: correction-row name field shows the FULL item name ----
@@ -102,7 +102,7 @@ td input[type=number]{width:64px;text-align:right}
 .zoomView{flex:1;overflow:hidden;touch-action:none;position:relative}
 .zoomView img{position:absolute;left:0;top:0;max-width:none;max-height:none;will-change:transform;transform-origin:0 0}</style></head><body>
 <div class="topblank" aria-hidden="true"></div>
-<div class="mock"><b>v12 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
+<div class="mock"><b>v13 · LIVE</b><span>Groceron — live Flipp flyer deals for <span class="postalDisplay">your postal code</span>. List &amp; receipts are saved on this phone only; desktop sync is not wired yet.</span></div>
 <div class="layout">
 <aside><div class="logo">Groceron<span>.</span></div><div class="sub">One app · both phases<br>No Frills Michael’s #39 first</div>
 <nav id="nav">
@@ -110,6 +110,7 @@ td input[type=number]{width:64px;text-align:right}
 <button data-p="deals">🏷️ Deals<small>Phase 2 · all your usuals</small></button>
 <button data-p="receipt">🧾 Receipt<small>Upload &amp; correct</small></button>
 <button data-p="usuals">📊 My usuals<small>History &amp; baseline</small></button>
+<button data-p="repeat">📋 Repeat buys<small>Edit your list</small></button>
 </nav>
 <script>
 /* v10: tab switching must never depend on the big script below.
@@ -220,23 +221,29 @@ td input[type=number]{width:64px;text-align:right}
 <h1>My usuals &amp; baseline</h1>
 <p class="lede">The source material both phases learn from — your real tracker data, shown so you can judge whether the suggestions and deal thresholds feel right.</p>
 <div class="kpis">
-<div class="kpi"><b>381 trips</b><span>Jan 9, 2024 – Dec 27, 2026</span></div>
-<div class="kpi"><b>$10,295.92</b><span>$27.02 / trip · $66.00 / week</span></div>
+<div class="kpi"><b id="kpiBaseTrips">381 trips</b><span id="kpiBaseRange">Jan 9, 2024 – Dec 27, 2026</span></div>
+<div class="kpi"><b id="kpiBaseTotal">$10,295.92</b><span id="kpiBaseRates">$27.02 / trip · $66.00 / week</span></div>
 <div class="kpi"><b id="kpiReceiptCount">25 receipts</b><span id="kpiReceiptRange">Jun 4 – Dec 27, 2026 · $825.89</span></div>
-<div class="kpi"><b>43 items</b><span>general repeat-buy items</span></div></div>
+<div class="kpi"><b id="kpiRepeatCount">43 items</b><span>general repeat-buy items</span></div></div>
 <div class="grid" style="margin-top:16px">
 <div class="card"><h3>Core repeat buys (3+ receipts)</h3><table><thead><tr><th>Item</th><th>Receipts</th><th>Last bought</th><th>Your usual price</th></tr></thead><tbody id="usualRows"></tbody></table></div>
 <div>
-<div class="card"><h3>Where you shop</h3><table><tbody>
-<tr><td><b>1 · No Frills</b> Michael’s #39</td><td>182 trips · $6,143.88</td></tr>
-<tr><td><b>2 · Real Canadian Superstore</b> #1</td><td>84 trips · $3,078.33</td></tr>
-<tr><td>McFrugals</td><td>87 trips · $566.28</td></tr>
-<tr><td>Dollarama</td><td>22 trips · $375.16</td></tr>
-<tr><td>Save-On-Foods / Safeway / Walmart</td><td>4 / 1 / 1 trips</td></tr></tbody></table>
+<div class="card"><h3>Where you shop</h3><table><tbody id="storeRows"></tbody></table>
+<h3 style="margin-top:16px">By year</h3><table><tbody id="yearRows"></tbody></table>
 <p class="small">Flyer matching covers all six chains in your priority order: No Frills → Superstore → Walmart → Save-On-Foods → FreshCo → Safeway.</p></div>
 <div class="note" style="margin-top:14px"><h3>How a suggestion is made</h3><p class="small" style="color:inherit">Days since last bought vs. how often you usually buy it. Bananas: 15 receipts, always $1.72/kg, last bought Dec 24 → due. Beef: bought Dec 27 → not suggested, but a below-mean flyer price still flags it under Deals. No quantity is ever asserted as what’s in your fridge. Quantities are capped at 2× your usual amount and never grow with the time since your last update — a month away from the app never turns into a giant list.</p></div>
 </div></div></section>
-<footer>v12 · Real items &amp; prices from your 25 receipts (Jun 4–Dec 27, 2026) and 381-trip baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
+
+<section class="panel" id="p-repeat">
+<h1>Your repeat buys</h1>
+<p class="lede">The full list from your receipts — every general item the app knows. Rename, remove or add items here. A rename changes the name <b>everywhere</b> — Next Run, Deals, My Usuals and your saved receipts — so the list stays one list, not five copies.</p>
+<div class="card"><h3><span id="repeatCount">—</span></h3>
+<p class="small">Tap <b>Add to next run</b> to put an item on your Next Run list — it stays there even if the app thinks you don’t need it yet. Tap <b>Edit</b> to rename it everywhere, or <b>Remove</b> to take it off the list.</p>
+<div id="repeatList"></div>
+<h2 style="margin-top:20px">Add an item</h2>
+<div class="row"><input type="text" id="repeatAddName" placeholder="e.g. Oat milk"><button class="btn" id="repeatAddBtn">Add item</button></div>
+<p class="small" id="repeatMsg"></p></div></section>
+<footer>v13 · Real items &amp; prices from your <span id="footReceipts">25 receipts (Jun 4–Dec 27, 2026)</span> and <span id="footBaseline">381-trip</span> baseline · Flyer deals are live from Flipp for your postal code — store + flyer week shown on every deal, with a link back to flipp.com · Saved on this phone only — desktop sync not wired yet · No PC Optimum login, no ordering, no payment — by design.</footer>
 </main></div>
 <div class="zoomOverlay" id="zoomOverlay" role="dialog" aria-label="Receipt photo, zoomed">
 <div class="zoomBar"><button onclick="zoomStep(1/1.25)" aria-label="Zoom out">−</button><button onclick="zoomStep(1.25)" aria-label="Zoom in">＋</button><button onclick="zoomReset()">Reset</button><span class="zmsg" id="zoomMsg">Pinch or use ＋/− to zoom · drag to pan · tap ✕ to close</span><button onclick="closeZoom()">✕ Close</button></div>
@@ -246,7 +253,7 @@ td input[type=number]{width:64px;text-align:right}
 <script src="receipt-zone-parser.js"></script>
 <script>
 var $=function(id){return document.getElementById(id)};
-function money(n){return "$"+n.toFixed(2)}
+function money(n){return "$"+Number(n).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function fmtDay(iso){
@@ -307,6 +314,69 @@ function updateGapNote(){
    (every seeded last-bought date is 6+ days before Dec 30). */
 var SEED_LAST_SHOP={date:"2026-12-27",store:"No Frills Michael's #39",total:49.03,items:["Lean Ground Beef","English cucumber, 3-pack","Broccoli crowns","Carrot","Goldfish Cheddar Trio","Post Cranberry Almond Crunch","IOGO Creamy Vanilla","No Name Single Cheese","No Name Single Pepper","Double Chocolate Muffins"]};
 var SEED_RECEIPTS={count:25,total:825.89,first:"2026-06-04",last:"2026-12-27"};
+/* ---- v13, fix 1: the baseline is live data, not a hard-coded card ----
+   The 381-trip baseline (Jan 9, 2024 – Dec 27, 2026, $10,295.92) comes
+   from the expanded Tangerine baseline (prompt v7): 2024: 130 trips /
+   $3,228.20; 2025: 124 / $3,517.79; 2026: 127 / $3,549.93. By store:
+   No Frills 182 / $6,143.88; Superstore 84 / $3,078.33; McFrugals 87 /
+   $566.28; Dollarama 22 / $375.16; Save-On-Foods 4 / Safeway 1 /
+   Walmart 1 share the remaining $132.27. $/week uses the query range
+   (weekStart Jan 1, 2024), not the first trip: (last − weekStart + 1
+   day) / 7 weeks — that reproduces the seed's $66.00/week exactly
+   (10295.92 / 156.0 weeks), and $/trip is total / trips ($27.02).
+   Saving a receipt updates all of it (see updateBaselineFromReceipt);
+   the card, the store table and the new By-year table all render from
+   here, so they can never go stale again. */
+var SEED_BASELINE={trips:381,first:"2024-01-09",last:"2026-12-27",total:10295.92,weekStart:"2024-01-01",
+ byStore:[
+  {key:"nofrills",bold:"1 · No Frills",rest:" Michael’s #39",trips:182,total:6143.88},
+  {key:"superstore",bold:"2 · Real Canadian Superstore",rest:" #1",trips:84,total:3078.33},
+  {key:"mcfrugals",bold:"McFrugals",rest:"",trips:87,total:566.28},
+  {key:"dollarama",bold:"Dollarama",rest:"",trips:22,total:375.16},
+  {key:"other",bold:"Save-On-Foods / Safeway / Walmart",rest:"",trips:6,total:132.27,counts:{saveon:4,safeway:1,walmart:1}}],
+ byYear:[{year:2024,trips:130,total:3228.20},{year:2025,trips:124,total:3517.79},{year:2026,trips:127,total:3549.93}]};
+function seedBaseline(){return JSON.parse(JSON.stringify(SEED_BASELINE))}
+function fmtDayYear(iso){
+ try{var m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"});
+  return iso||""}catch(e){return iso||""}}
+function storeKeyFor(cleanStore){
+ var k=normStoreKey(cleanStore||"");
+ if(k.indexOf("NOFRILLS")===0)return "nofrills";
+ if(k.indexOf("REALCANADIANSUPERSTORE")===0||k==="SUPERSTORE"||k==="RCSS")return "superstore";
+ if(k==="MCFRUGALS")return "mcfrugals";
+ if(k==="DOLLARAMA")return "dollarama";
+ if(k==="SAVEONFOODS")return "saveon";
+ if(k==="SAFEWAY")return "safeway";
+ if(k==="WALMART")return "walmart";
+ return null;
+}
+function updateBaselineFromReceipt(b,date,store,total){
+ if(!b||!date)return;
+ b.trips+=1;b.total=Math.round((b.total+total)*100)/100;
+ if(!b.first||date<b.first)b.first=date;
+ if(!b.last||date>b.last)b.last=date;
+ var sk=storeKeyFor(store);
+ if(sk==="saveon"||sk==="safeway"||sk==="walmart"){
+  var o=null;b.byStore.forEach(function(r){if(r.key==="other")o=r});
+  if(!o){o={key:"other",bold:"Save-On-Foods / Safeway / Walmart",rest:"",trips:0,total:0,counts:{}};b.byStore.push(o)}
+  o.trips+=1;o.total=Math.round((o.total+total)*100)/100;
+  o.counts=o.counts||{};o.counts[sk]=(o.counts[sk]||0)+1;
+ }else if(sk){
+  var row=null;b.byStore.forEach(function(r){if(r.key===sk)row=r});
+  if(row){row.trips+=1;row.total=Math.round((row.total+total)*100)/100}
+  else b.byStore.push({key:sk,bold:store,rest:"",trips:1,total:total});
+ }else{
+  var row2=null;b.byStore.forEach(function(r){if(r.bold===store)row2=r});
+  if(row2){row2.trips+=1;row2.total=Math.round((row2.total+total)*100)/100}
+  else b.byStore.push({key:"x"+normStoreKey(store),bold:store||"Other",rest:"",trips:1,total:total});
+ }
+ var yr=parseInt(String(date).slice(0,4),10);
+ if(yr){var y=null;b.byYear.forEach(function(r){if(r.year===yr)y=r});
+  if(y){y.trips+=1;y.total=Math.round((y.total+total)*100)/100}
+  else b.byYear.push({year:yr,trips:1,total:total});
+  b.byYear.sort(function(a,b2){return a.year-b2.year});}
+}
 function fmtWeekday(iso){try{var m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return "";return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("en-CA",{weekday:"long"})}catch(e){return ""}}
 function addDaysISO(iso,n){var m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return iso;var d=new Date(+m[1],+m[2]-1,+m[3]);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function daysBetween(a,b){var ma=String(a||"").match(/^(\d{4})-(\d{2})-(\d{2})/),mb=String(b||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!ma||!mb)return 0;return Math.floor((new Date(+mb[1],+mb[2]-1,+mb[3])-new Date(+ma[1],+ma[2]-1,+ma[3]))/86400000)}
@@ -314,15 +384,30 @@ function normName(s){return String(s||"").toLowerCase().replace(/\(.*?\)/g,"").r
 function namesMatch(a,b){var x=normName(a),y=normName(b);if(!x||!y)return false;if(x===y)return true;return x.indexOf(y)>=0||y.indexOf(x)>=0}
 function seedHistory(){
  var stats=[];
- try{(typeof usuals!=="undefined"?usuals:[]).forEach(function(u){stats.push({name:u[0],count:u[1],priceLabel:u[2],lastBought:null})})}catch(e){}
+ try{(typeof usuals!=="undefined"?usuals:[]).forEach(function(u){if(!isRemovedName(u[0]))stats.push({name:u[0],count:u[1],priceLabel:u[2],lastBought:null})})}catch(e){}
  /* Seed last-bought dates from the suggested list's own "Last bought"
     notes, so My Usuals shows a date for the items it knows. */
  try{items.forEach(function(it){if(!it.last)return;stats.forEach(function(st){if(!st.lastBought&&namesMatch(st.name,it.name))st.lastBought=it.last})})}catch(e){}
- return {lastShop:JSON.parse(JSON.stringify(SEED_LAST_SHOP)),stats:stats,receipts:JSON.parse(JSON.stringify(SEED_RECEIPTS))};
+ return {lastShop:JSON.parse(JSON.stringify(SEED_LAST_SHOP)),stats:stats,receipts:JSON.parse(JSON.stringify(SEED_RECEIPTS)),baseline:seedBaseline()};
 }
 function loadHistory(){
- try{var h=JSON.parse(localStorage.getItem("groceronHistory")||"null");if(h&&h.lastShop&&h.stats&&h.receipts)return h}catch(e){}
- return seedHistory();
+ var h=null;
+ try{h=JSON.parse(localStorage.getItem("groceronHistory")||"null");if(!(h&&h.lastShop&&h.stats&&h.receipts))h=null}catch(e){h=null}
+ if(!h)return seedHistory();
+ if(!h.baseline){
+  /* v13: history saved by v12 has no baseline — backfill it from the
+     seed and replay every receipt saved since the seed's last date
+     (the Dec 30 receipt Roni saved in v12), so the baseline card is
+     right the first time v13 opens, without re-saving anything. */
+  h.baseline=seedBaseline();
+  try{var saved=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");
+   saved.filter(function(r){return r.receiptDate&&r.receiptDate>SEED_BASELINE.last})
+    .sort(function(a,b){return a.receiptDate<b.receiptDate?-1:(a.receiptDate>b.receiptDate?1:0)})
+    .forEach(function(r){updateBaselineFromReceipt(h.baseline,r.receiptDate,r.store,r.total||0)});
+  }catch(e){}
+  saveHistory(h);
+ }
+ return h;
 }
 function saveHistory(h){try{localStorage.setItem("groceronHistory",JSON.stringify(h))}catch(e){}}
 function getLastShop(){return loadHistory().lastShop}
@@ -341,12 +426,38 @@ function updateRunHeader(){
 }
 function renderUsuals(){
  var h=loadHistory();
- var rows=h.stats.slice().sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name)});
+ var rows=h.stats.filter(function(u){return !isRemovedName(u.name)}).slice().sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name)});
  var el=$("usualRows");
  if(el)el.innerHTML=rows.map(function(u){return "<tr><td><b>"+esc(u.name)+"</b></td><td>"+u.count+"</td><td>"+(u.lastBought?esc(fmtDay(u.lastBought)):"—")+"</td><td>"+esc(u.priceLabel||"")+"</td></tr>"}).join("");
  var kc=$("kpiReceiptCount");if(kc)kc.textContent=h.receipts.count+" receipts";
  var kr=$("kpiReceiptRange");
  if(kr)kr.textContent=fmtDay(h.receipts.first)+" – "+fmtDay(h.receipts.last)+", "+new Date(h.receipts.last+"T12:00:00").getFullYear()+" · "+money(h.receipts.total);
+ /* v13, fix 1: the baseline card renders from the live baseline, so a
+    saved receipt moves it — trips, date range, total, $/trip, $/week,
+    the store table and the By-year table. */
+ var b=h.baseline||seedBaseline();
+ var kt=$("kpiBaseTrips");if(kt)kt.textContent=b.trips+" trips";
+ var kbr=$("kpiBaseRange");if(kbr)kbr.textContent=fmtDayYear(b.first)+" – "+fmtDayYear(b.last);
+ var kbt=$("kpiBaseTotal");if(kbt)kbt.textContent=money(b.total);
+ var kbrates=$("kpiBaseRates");
+ if(kbrates){
+  var perTrip=b.trips?b.total/b.trips:0;
+  var weeks=Math.max(1,(daysBetween(b.weekStart||b.first,b.last)+1)/7);
+  kbrates.textContent=money(perTrip)+" / trip · "+money(b.total/weeks)+" / week";
+ }
+ var krc=$("kpiRepeatCount");if(krc)krc.textContent=loadRepeatBuy().length+" items";
+ var sr=$("storeRows");
+ if(sr)sr.innerHTML=(b.byStore||[]).map(function(r){
+  var detail=r.key==="other"&&r.counts
+   ?((r.counts.saveon||0)+" / "+(r.counts.safeway||0)+" / "+(r.counts.walmart||0)+" trips")
+   :r.trips+" trips";
+  return "<tr><td><b>"+esc(r.bold||r.label||"")+"</b>"+esc(r.rest||"")+"</td><td>"+detail+" · "+money(r.total)+"</td></tr>"}).join("");
+ var yr=$("yearRows");
+ if(yr)yr.innerHTML=(b.byYear||[]).slice().sort(function(a,b2){return b2.year-a.year}).map(function(y){
+  return "<tr><td><b>"+y.year+"</b></td><td>"+y.trips+" trips · "+money(y.total)+"</td></tr>"}).join("");
+ var fr=$("footReceipts");
+ if(fr)fr.textContent=h.receipts.count+" receipts ("+fmtDay(h.receipts.first)+"–"+fmtDay(h.receipts.last)+", "+new Date(h.receipts.last+"T12:00:00").getFullYear()+")";
+ var fb=$("footBaseline");if(fb)fb.textContent=b.trips+"-trip";
 }
 function updatePriceLabel(label,unitPrice){
  /* A per-kg label ("$1.72/kg") can't be updated from a row total —
@@ -373,12 +484,19 @@ function applySavedReceiptToHistory(recRows,date,store,total){
   var st=null;h.stats.forEach(function(s2){if(!st&&namesMatch(s2.name,name))st=s2});
   if(st){st.count+=1;st.lastBought=date;st.priceLabel=updatePriceLabel(st.priceLabel,unitPrice)}
   else h.stats.push({name:name,count:1,priceLabel:money(unitPrice),lastBought:date});
-  items.forEach(function(it){if(namesMatch(it.name,name))it.last=date});
+  /* v13, fix 2: he bought it now, so a manual "added by you" flag on
+     this item is spent — the algorithm takes over again, and the item
+     drops off the Next Run list until it is due. (A manual add made
+     AFTER this save is unaffected — it is added after this runs.) */
+  items.forEach(function(it){if(namesMatch(it.name,name)){it.last=date;it.manual=false}});
  });
  h.lastShop={date:date,store:store,total:total,items:recRows.map(function(r){return r[0]})};
  h.receipts.count+=1;h.receipts.total=Math.round((h.receipts.total+total)*100)/100;
  if(!h.receipts.first||date<h.receipts.first)h.receipts.first=date;
  if(!h.receipts.last||date>h.receipts.last)h.receipts.last=date;
+ /* v13, fix 1: the baseline moves with every saved receipt. */
+ if(!h.baseline)h.baseline=seedBaseline();
+ updateBaselineFromReceipt(h.baseline,date,store,total);
  saveHistory(h);
  try{localStorage.setItem("groceronLastReceipt",date)}catch(e){}
  return {dup:false,h:h};
@@ -390,15 +508,18 @@ function renderList(){
  items.forEach(function(it,i){
   /* v12: only suggest an item for the pitched run when more than 3
      days have passed since it was last bought — an item bought on
-     the last shop is not suggested for the very next run. */
-  if(it.last&&daysBetween(it.last,pitched)<=3)return;
+     the last shop is not suggested for the very next run.
+     v13, fix 2: a manual add overrides that rule — if Roni added the
+     item himself (it.manual), it stays on the list even when the
+     algorithm says he doesn't need it yet. */
+  if(it.last&&daysBetween(it.last,pitched)<=3&&!it.manual)return;
   if(it.qty>capQty(it))it.qty=capQty(it);
   if(!it.done){est+=it.qty*(it.deal?it.deal.price:it.usual);left++}
   if(it.deal)hot++;
   var pct=it.deal?Math.round((1-it.deal.price/it.usual)*100):0;
   h+='<div class="item'+(it.done?" done":"")+(it.deal?" hotitem":"")+'">'
    +'<button class="tick" aria-label="Tick off '+esc(it.name)+'" onclick="toggle('+i+')">'+(it.done?"✓":"")+'</button>'
-   +'<div><span class="name">'+esc(it.name)+'</span> '+(it.deal?'<span class="badge">🔥 HOT MUST-BUY</span>':"")
+   +'<div><span class="name">'+esc(it.name)+'</span> '+(it.manual?'<span class="badge g">ADDED BY YOU</span>':"")+(it.deal?'<span class="badge">🔥 HOT MUST-BUY</span>':"")
    +'<div class="why">'+it.why+'</div>'
    +(it.deal?'<div class="why" style="color:var(--hot);font-weight:700">Live flyer: '+it.deal.label+' at '+it.deal.store+' — '+pct+'% below your usual '+it.usualLabel+'</div>':"")
    +'<button class="rm" onclick="removeItem('+i+')">remove</button></div>'
@@ -414,11 +535,31 @@ function renderList(){
 function toggle(i){items[i].done=!items[i].done;renderList()}
 function qty(i,d){items[i].qty=Math.max(1,Math.min(capQty(items[i]),items[i].qty+d));renderList()}
 function removeItem(i){items.splice(i,1);renderList()}
+/* ---- v13, fix 2: a manual add overrides the algorithm ----
+   Before v13, renderList() recomputed the suggested list from
+   last-bought dates on every render, so an item Roni added himself
+   was dropped again the moment it re-rendered (banana, bought
+   Dec 30, is "not due yet" for the Jan 2 run — but if he adds it,
+   he wants it). Every add path below goes through addToNextRun:
+   it sets it.manual=true, and the due-date filter in renderList()
+   skips manual items. The flag persists with the list
+   (groceryListV1), and is cleared when a saved receipt shows he
+   actually bought the item — then the algorithm takes over again.
+   If the item is already on the list, adding it again just marks
+   the existing row manual instead of duplicating it. */
+function addToNextRun(name,usual,usualLabel,why,unit){
+ name=(name||"").trim();if(!name)return false;
+ var existing=null;
+ items.forEach(function(it){if(!existing&&namesMatch(it.name,name))existing=it});
+ if(existing){existing.manual=true;renderList();return true}
+ items.push({name:name,why:why||"Added by you just now",qty:1,unit:unit||"",usual:usual||0,usualLabel:usualLabel||"—",manual:true});
+ renderList();return true;
+}
 $("addBtn").onclick=function(){var v=$("addName").value.trim();if(!v)return;
- items.push({name:v,why:"Added by you just now",qty:1,unit:"",usual:0,usualLabel:"—"});$("addName").value="";renderList()};
+ addToNextRun(v,0,"—","Added by you just now");$("addName").value=""};
 ["Lavazza coffee $6.49","Vector granola $3.29","No Name Pizza Busters $2.50","Cream cheese $3.00","Pizza sauce $1.00","English cucumber 3-pack $4.99"].forEach(function(q){
  var b=document.createElement("button");b.className="chip";b.textContent="+ "+q;
- b.onclick=function(){items.push({name:q.replace(/ \$.*$/,""),why:"Added by you from your usuals",qty:1,unit:"",usual:parseFloat(q.split("$")[1])||0,usualLabel:"$"+q.split("$")[1]});renderList()};
+ b.onclick=function(){addToNextRun(q.replace(/ \$.*$/,""),parseFloat(q.split("$")[1])||0,"$"+q.split("$")[1],"Added by you from your usuals")};
  $("quick").appendChild(b)});
 
 /* ---- Phase 2: LIVE Flipp deals (no example data anywhere) ----
@@ -753,7 +894,7 @@ $("savePostalBtn").onclick=function(){
  refreshDeals()};
 $("sort").onchange=renderDeals;
 $("refreshDeals").onclick=function(){refreshDeals()};
-function addDeal(btn,name,price){items.push({name:name,why:"Added from Deals (live flyer price)",qty:1,unit:"",usual:price,usualLabel:money(price)});
+function addDeal(btn,name,price){addToNextRun(name,price,money(price),"Added from Deals (live flyer price)");
  renderList();btn.textContent="✓ Added — see Next run";btn.disabled=true}
 /* Common items for the receipt-correction dropdown (Fix 5): seeded from
    the 43-item repeat-buy list, plus anything saved from later receipts. */
@@ -805,7 +946,13 @@ function bindAc(){
  });
 }
 document.addEventListener("click",function(ev){if(!ev.target.closest(".acwrap"))closeAcLists()});
-function rememberCommonItems(names){var changed=false;names.forEach(function(n){n=(n||"").trim();if(n&&COMMON_ITEMS.indexOf(n)<0){COMMON_ITEMS.push(n);changed=true}});if(changed){try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}renderCommonItems()}}
+function rememberCommonItems(names){var changed=false;names.forEach(function(n){n=(n||"").trim();if(n&&COMMON_ITEMS.indexOf(n)<0){COMMON_ITEMS.push(n);changed=true}});if(changed){try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}renderCommonItems()}
+ /* v13: a new name from a saved receipt joins the repeat-buy list too,
+    so the Repeat buys tab stays in step with what he actually buys. */
+ try{var rb=loadRepeatBuy();var changed2=false;
+  names.forEach(function(n){n=(n||"").trim();
+   if(n&&!rb.some(function(x){return normName(x)===normName(n)})&&!isRemovedName(n)){rb.push(n);changed2=true}});
+  if(changed2){rb.sort(function(a,b){return a.localeCompare(b)});saveRepeatBuy(rb)}}catch(e){}}
 /* ---- v11, items 2 & 4: clean names, not receipt shorthand ----
    Receipts print short codes — "PF CAN GE PRETZE GMRJ", "NN PPRN PZ
    BSTRS MRJ", "4011 BANANA MRJ 1.055 K&", "NOFRILLS" — and Roni
@@ -2268,10 +2415,22 @@ document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(
 try{var _saved=JSON.parse(localStorage.getItem("groceryListV1")||"null");if(_saved&&_saved.length){items=_saved}}catch(e){}
 var _saveList=function(){try{localStorage.setItem("groceryListV1",JSON.stringify(items))}catch(e){}};
 var _origRender=renderList; renderList=function(){_origRender();_saveList()};
+/* v13: names Roni removed in the Repeat buys tab stay removed across
+   reloads — the seeded list, the common-items dropdown and the deal
+   searches all drop them. (renderUsuals filters the stats the same
+   way, and seedHistory skips them when building a fresh history.) */
+try{
+ var _removedNames=JSON.parse(localStorage.getItem("groceronRepeatRemoved")||"[]");
+ if(_removedNames.length){
+  COMMON_ITEMS=COMMON_ITEMS.filter(function(n){return _removedNames.indexOf(normName(n))<0});
+  SEARCHES=SEARCHES.filter(function(s){return _removedNames.indexOf(normName(s.label))<0});
+  items=items.filter(function(it){return _removedNames.indexOf(normName(it.name))<0});
+ }
+}catch(e){}
 /* v10: each init step is guarded — one failing section (a bad
    saved list, a receipt-row render error, a zoom-init error) must
    never stop the others, and never stop the nav above. */
-["renderList","renderDeals","renderRec","renderCommonItems","zoomInit","renderUsuals"].forEach(function(fn){
+["renderList","renderDeals","renderRec","renderCommonItems","zoomInit","renderUsuals","renderRepeatBuy"].forEach(function(fn){
  try{window[fn]()}catch(e){try{console.error("Groceron init: "+fn+" failed",e)}catch(_){}}
 });
 var _savedPostal=getSavedPostal();
@@ -2284,6 +2443,174 @@ if(_savedPostal&&validPostal(_savedPostal)){
  $("flyerLinks").innerHTML='<p class="small">Set your postal code above to see this week’s flyers.</p>';
 }
 window.__dealsTest={refresh:refreshDeals,state:function(){return{deals:liveDeals,checked:liveChecked,meta:liveMeta,fetching:fetchingDeals}}};
+/* ---- v13, fix 3: Repeat buys tab — the whole list, editable ----
+   The list lives in localStorage ("groceronRepeatBuy"), seeded from
+   COMMON_ITEMS (the app's repeat-buy names) plus any names a saved
+   receipt added to history. It is ONE list, not a copy per tab: a
+   rename here rewrites the name everywhere it appears — the Next Run
+   items, the deal searches and live deals, the My Usuals stats, the
+   saved receipts and the transcription on screen — and teaches the
+   receipt-name mapping, so the next receipt that prints the old
+   shorthand shows the new name too. Removing an item takes it off
+   the Next Run list, My Usuals and the deal searches; the removal is
+   remembered (groceronRepeatRemoved) so a reload doesn't bring it
+   back. "Add to next run" uses the same manual-add rule as fix 2:
+   the item stays on the Next Run list even if the algorithm says it
+   is not due yet. Saved receipts keep their own lines when an item
+   is removed — they are history, not the live list. */
+function isRemovedName(name){
+ try{var r=JSON.parse(localStorage.getItem("groceronRepeatRemoved")||"[]");
+  return r.indexOf(normName(name))>=0}catch(e){return false}
+}
+function loadRepeatBuy(){
+ try{var l=JSON.parse(localStorage.getItem("groceronRepeatBuy")||"null");
+  if(l&&l.length)return l}catch(e){}
+ /* Seeded from COMMON_ITEMS — that IS the repeat-buy list stored in
+    the app. The My Usuals stats table uses shorter labels for the
+    same items ("Tina's Beef Burrito" vs "Tina's Red Hot Beef
+    Burrito"), so stats names are NOT unioned in here — they would
+    show up as near-duplicate rows for the same item. New items from
+    saved receipts join through rememberCommonItems, which also
+    syncs them into this list. Dedupe is case-insensitive, so "0%
+    Plain Yogurt" from a saved receipt doesn't duplicate "0% Plain
+    yogurt" already on the list. */
+ var seed=[];
+ COMMON_ITEMS.forEach(function(n){
+  if(!seed.some(function(x){return normName(x)===normName(n)})&&!isRemovedName(n))seed.push(n)});
+ seed.sort(function(a,b){return a.localeCompare(b)});
+ try{localStorage.setItem("groceronRepeatBuy",JSON.stringify(seed))}catch(e){}
+ return seed;
+}
+function saveRepeatBuy(list){try{localStorage.setItem("groceronRepeatBuy",JSON.stringify(list))}catch(e){}}
+function repeatStatsFor(name){
+ var st=null;
+ try{loadHistory().stats.forEach(function(s){if(!st&&namesMatch(s.name,name))st=s})}catch(e){}
+ return st;
+}
+function repeatUsualPrice(name){
+ var st=repeatStatsFor(name);
+ if(!st||!st.priceLabel)return{usual:0,label:"—"};
+ var m=String(st.priceLabel).match(/\$([\d,]+\.\d{2})/);
+ return{usual:m?parseFloat(m[1]):0,label:st.priceLabel};
+}
+var repeatEditing=null;
+function renderRepeatBuy(){
+ var list=loadRepeatBuy();
+ var c=$("repeatCount");if(c)c.textContent=list.length+" items";
+ var el=$("repeatList");if(!el)return;
+ if(!list.length){el.innerHTML='<p class="small">No repeat buys yet — add one below.</p>';return}
+ el.innerHTML=list.map(function(name){
+  var st=repeatStatsFor(name);
+  var meta=st?(st.count+" receipts · last bought "+(st.lastBought?fmtDay(st.lastBought):"—")+" · "+esc(st.priceLabel||"")):"Not in your saved receipts yet";
+  if(repeatEditing===name){
+   return '<div class="item"><div><input type="text" id="repeatEditInput" value="'+esc(name)+'" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"><div class="why">Renaming changes the name everywhere — Next Run, Deals, My Usuals and saved receipts.</div></div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" data-act="save-edit" data-name="'+esc(name)+'">Save</button><button class="btn alt" data-act="cancel-edit">Cancel</button></div></div>';
+  }
+  return '<div class="item"><div><span class="name">'+esc(name)+'</span><div class="why">'+meta+'</div></div>'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn alt" data-act="add-run" data-name="'+esc(name)+'">Add to next run</button><button class="btn alt" data-act="edit" data-name="'+esc(name)+'">Edit</button><button class="rm" data-act="remove" data-name="'+esc(name)+'">Remove</button></div></div>';
+ }).join("");
+}
+function renameRepeatItem(oldName,newName){
+ oldName=(oldName||"").trim();newName=(newName||"").trim();
+ if(!oldName||!newName)return{ok:false,why:"empty name"};
+ if(normName(oldName)===normName(newName))return{ok:false,why:"same name"};
+ var list=loadRepeatBuy();
+ var clash=list.some(function(n){return normName(n)===normName(newName)&&normName(n)!==normName(oldName)});
+ if(clash)return{ok:false,why:"“"+newName+"” is already on the list"};
+ /* 1. the list itself + the common-items dropdown source */
+ var ni=list.indexOf(oldName);if(ni>=0){list[ni]=newName;saveRepeatBuy(list)}
+ var ci=COMMON_ITEMS.indexOf(oldName);if(ci>=0){COMMON_ITEMS[ci]=newName;try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}}
+ /* 2. the receipt-name mapping, so the next receipt that prints the
+    old shorthand shows the new name — including every shorthand
+    that already mapped to the old name (e.g. "0% PLAIN" -> "0% Plain
+    yogurt"). The learned map is checked before CLEAN_ITEM_MAP, so
+    this overrides the built-in mapping. */
+ try{
+  var extra=loadNameMapExtra();
+  extra[normItemKey(oldName)]=newName;
+  Object.keys(CLEAN_ITEM_MAP).forEach(function(k){if(namesMatch(CLEAN_ITEM_MAP[k],oldName))extra[k]=newName});
+  Object.keys(extra).forEach(function(k){if(namesMatch(extra[k],oldName)&&k!==normItemKey(oldName))extra[k]=newName});
+  localStorage.setItem("groceronNameMap",JSON.stringify(extra));
+ }catch(e){}
+ /* 3. history: stats and the last shop (receipt totals untouched —
+    only names change). */
+ var h=loadHistory();
+ h.stats.forEach(function(s){if(namesMatch(s.name,oldName))s.name=newName});
+ if(h.lastShop&&h.lastShop.items)h.lastShop.items=h.lastShop.items.map(function(n){return namesMatch(n,oldName)?newName:n});
+ saveHistory(h);
+ /* 4. saved receipts + the transcription on screen now */
+ try{var all=JSON.parse(localStorage.getItem("groceronReceipts")||"[]");
+  all.forEach(function(r){(r.items||[]).forEach(function(it){if(namesMatch(it.name,oldName))it.name=newName})});
+  localStorage.setItem("groceronReceipts",JSON.stringify(all))}catch(e){}
+ rec.forEach(function(r){if(namesMatch(r[0],oldName))r[0]=newName});
+ /* 5. the Next Run list (the deal key is internal, untouched) */
+ items.forEach(function(it){if(namesMatch(it.name,oldName))it.name=newName});
+ /* 6. the seed tables, so a fresh history still uses the new name */
+ usuals.forEach(function(u){if(namesMatch(u[0],oldName))u[0]=newName});
+ /* 7. Deals: the search label and any live deals / checked rows */
+ SEARCHES.forEach(function(s){if(namesMatch(s.label,oldName))s.label=newName});
+ liveDeals.forEach(function(d){if(namesMatch(d.label,oldName))d.label=newName});
+ liveChecked.forEach(function(c){if(namesMatch(c.label,oldName))c.label=newName});
+ try{if(liveMeta)saveDealCache()}catch(e){}
+ renderList();renderUsuals();renderDeals();renderRec();renderRepeatBuy();
+ return{ok:true};
+}
+function removeRepeatItem(name){
+ name=(name||"").trim();if(!name)return;
+ var list=loadRepeatBuy().filter(function(n){return normName(n)!==normName(name)});
+ saveRepeatBuy(list);
+ COMMON_ITEMS=COMMON_ITEMS.filter(function(n){return normName(n)!==normName(name)});
+ try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}
+ try{var removed=JSON.parse(localStorage.getItem("groceronRepeatRemoved")||"[]");
+  if(removed.indexOf(normName(name))<0)removed.push(normName(name));
+  localStorage.setItem("groceronRepeatRemoved",JSON.stringify(removed))}catch(e){}
+ items=items.filter(function(it){return !namesMatch(it.name,name)});
+ SEARCHES=SEARCHES.filter(function(s){return !namesMatch(s.label,name)});
+ liveDeals=liveDeals.filter(function(d){return !namesMatch(d.label,name)});
+ liveChecked=liveChecked.filter(function(c){return !namesMatch(c.label,name)});
+ var h=loadHistory();
+ h.stats=h.stats.filter(function(s){return !namesMatch(s.name,name)});
+ if(h.lastShop&&h.lastShop.items)h.lastShop.items=h.lastShop.items.filter(function(n){return !namesMatch(n,name)});
+ saveHistory(h);
+ renderList();renderUsuals();renderDeals();renderRepeatBuy();
+}
+function addRepeatItem(name){
+ name=(name||"").trim();if(!name)return{ok:false,why:"empty name"};
+ var list=loadRepeatBuy();
+ if(list.some(function(n){return normName(n)===normName(name)}))return{ok:false,why:"“"+name+"” is already on the list"};
+ list.push(name);list.sort(function(a,b){return a.localeCompare(b)});saveRepeatBuy(list);
+ if(COMMON_ITEMS.indexOf(name)<0){COMMON_ITEMS.push(name);try{localStorage.setItem("groceronCommonItems",JSON.stringify(COMMON_ITEMS))}catch(e){}}
+ return{ok:true};
+}
+$("repeatList").addEventListener("click",function(ev){
+ var b=ev.target.closest("button[data-act]");if(!b)return;
+ var act=b.dataset.act, name=b.dataset.name;
+ var m=$("repeatMsg");
+ if(act==="add-run"){
+  var p=repeatUsualPrice(name);
+  addToNextRun(name,p.usual,p.label,"Added by you from your repeat buys");
+  if(m)m.textContent="✓ “"+name+"” is on your Next Run list — it stays there even if the app thinks you don’t need it yet.";
+  return}
+ if(act==="edit"){repeatEditing=name;renderRepeatBuy();var inp=$("repeatEditInput");if(inp){inp.focus();inp.select()}return}
+ if(act==="cancel-edit"){repeatEditing=null;renderRepeatBuy();return}
+ if(act==="save-edit"){
+  var inp2=$("repeatEditInput");var nv=inp2?inp2.value.trim():"";repeatEditing=null;
+  if(!nv){renderRepeatBuy();return}
+  var res=renameRepeatItem(name,nv);
+  if(m)m.textContent=res.ok?("✓ Renamed “"+name+"” to “"+nv+"” everywhere — Next Run, Deals, My Usuals and saved receipts."):("⚠️ "+res.why);
+  renderRepeatBuy();return}
+ if(act==="remove"){
+  removeRepeatItem(name);
+  if(m)m.textContent="Removed “"+name+"” from your repeat buys, Next Run and My Usuals. (Your saved receipts keep their lines — they are history.)";
+  renderRepeatBuy();return}
+});
+$("repeatAddBtn").onclick=function(){
+ var v=$("repeatAddName").value.trim();if(!v)return;
+ var res=addRepeatItem(v);
+ var m=$("repeatMsg");if(m)m.textContent=res.ok?("✓ Added “"+v+"” to your repeat buys."):("⚠️ "+res.why);
+ if(res.ok)$("repeatAddName").value="";
+ renderRepeatBuy();
+};
 /* v11 test hooks (used by the Node/jsdom harness, not by the UI):
    flyerStatus with an explicit "now", the name/store cleaners,
    the receipt parser, and the Textract-card visibility. */
@@ -2298,4 +2625,19 @@ window.__v12Test={loadHistory:loadHistory,renderUsuals:renderUsuals,renderList:r
  getRec:function(){return rec},setRec:function(r){rec=r;renderRec()},
  setRecMeta:function(d,s){recDate=d;recStore=s;renderRec()},
  getRecPrintedTotal:function(){return recPrintedTotal}};
+/* v13 test hooks: baseline, manual adds, repeat-buy tab. */
+window.__v13Test={loadHistory:loadHistory,seedBaseline:seedBaseline,
+ updateBaselineFromReceipt:updateBaselineFromReceipt,fmtDayYear:fmtDayYear,
+ renderUsuals:renderUsuals,renderList:renderList,renderRepeatBuy:renderRepeatBuy,
+ applySavedReceiptToHistory:applySavedReceiptToHistory,addToNextRun:addToNextRun,
+ getItems:function(){return items},setItems:function(a){items=a;renderList()},
+ getRepeatBuy:loadRepeatBuy,renameRepeatItem:renameRepeatItem,
+ removeRepeatItem:removeRepeatItem,addRepeatItem:addRepeatItem,
+ getRec:function(){return rec},setRec:function(r){rec=r;renderRec()},
+ setRecMeta:function(d,s){recDate=d;recStore=s;renderRec()},
+ getRecPrintedTotal:function(){return recPrintedTotal},
+ setHistory:function(h){saveHistory(h)},getHistory:loadHistory,
+ setReceipts:function(a){try{localStorage.setItem("groceronReceipts",JSON.stringify(a))}catch(e){}},
+ getReceipts:function(){try{return JSON.parse(localStorage.getItem("groceronReceipts")||"[]")}catch(e){return[]}},
+ cleanItemName:cleanItemName}; 
 </script></body></html>
